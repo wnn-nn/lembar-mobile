@@ -1,3 +1,32 @@
+# name: lembar
+# description: "Lembar - aplikasi mobile toko buku fiksi (Capstone Metro Institute Season 2)."
+# publish_to: 'none'
+
+# version: 1.0.0+1
+
+# environment:
+#   sdk: ^3.13.3
+
+# dependencies:
+#   flutter:
+#     sdk: flutter
+
+#   cupertino_icons: ^1.0.8
+
+#   # provider : membagikan ViewModel (ChangeNotifier) ke seluruh layar
+#   provider: ^6.1.2
+#   # http : mengirim permintaan ke REST API Back-End
+#   http: ^1.2.2
+#   # shared_preferences : menyimpan sesi login (token) di perangkat
+#   shared_preferences: ^2.3.2
+
+# dev_dependencies:
+#   flutter_test:
+#     sdk: flutter
+#   flutter_lints: ^6.0.0
+
+# flutter:
+#   uses-material-design: true
 name: lembar
 description: "Lembar - aplikasi mobile toko buku fiksi (Capstone Metro Institute Season 2)."
 publish_to: 'none'
@@ -25,5 +54,31 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
 
+  # alat satu kali jalan untuk membuat ikon aplikasi & splash screen native
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.6
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#7A1C32"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  web:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    background_color: "#7A1C32"
+    theme_color: "#7A1C32"
+
+flutter_native_splash:
+  color: "#7A1C32"
+  image: assets/icon/splash_logo.png
+  android_12:
+    color: "#7A1C32"
+    image: assets/icon/splash_logo.png
+  web: true
+
 flutter:
   uses-material-design: true
+  assets:
+    - assets/icon/
