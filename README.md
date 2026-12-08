@@ -10,7 +10,7 @@ Toko buku fiksi **Lembar** untuk Capstone Metro Institute Season 2. Tampilan men
 Secara bawaan aplikasi memakai **data contoh (offline)**, jadi bisa dicoba tanpa backend.
 Untuk memakai backend asli, buka `lib/core/api_config.dart`:
 - `pakaiDataContoh = false`
-- `baseUrl` = alamat API (emulator Android: `http://10.0.2.2:3000/api`)
+<!-- - `baseUrl` = alamat API (emulator Android: `http://10.0.2.2:3000/api`) -->
 
 ### Akun demo (mode data contoh)
 | Peran | Email | Kata sandi |
