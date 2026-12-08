@@ -1,0 +1,29 @@
+name: lembar
+description: "Lembar - aplikasi mobile toko buku fiksi (Capstone Metro Institute Season 2)."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # provider : membagikan ViewModel (ChangeNotifier) ke seluruh layar
+  provider: ^6.1.2
+  # http : mengirim permintaan ke REST API Back-End
+  http: ^1.2.2
+  # shared_preferences : menyimpan sesi login (token) di perangkat
+  shared_preferences: ^2.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

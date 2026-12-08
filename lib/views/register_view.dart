@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../core/app_colors.dart';
+import '../viewmodels/auth_viewmodel.dart';
+import 'widgets/common_widgets.dart';
+import 'widgets/session_helper.dart';
+
+/// Layar Daftar Akun Baru (M03). Akun selalu berperan sebagai Pengguna.
+class RegisterView extends StatefulWidget {
+  const RegisterView({super.key});
+
+  @override
+  State<RegisterView> createState() => _RegisterViewState();
+}
+
+class _RegisterViewState extends State<RegisterView> {
+  final _formKey = GlobalKey<FormState>();
+  final _namaController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _konfirmasiController = TextEditingController();
+  bool _sembunyikanPassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<AuthViewModel>().hapusError();
+    });
+  }
+
+  @override
+  void dispose() {
+    _namaController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _konfirmasiController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _daftar() async {
+    if (!_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+
+    final auth = context.read<AuthViewModel>();
+    final berhasil = await auth.register(
+      _namaController.text,
+      _emailController.text,
+      _passwordController.text,
+    );
+
+    if (!mounted || !berhasil) return;
+    sinkronkanSetelahLogin(context);
+    Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+
+  Widget _label(String teks) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(teks,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthViewModel>();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Daftar Akun Baru'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: KartuPutih(
+            padding: const EdgeInsets.all(18),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('Gabung di Lembar',
+                      style:
+                          TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  const Text('Simpan novel favorit & kumpulkan bonus buku',
+                      style: TextStyle(
+                          color: AppColors.textMuted, fontSize: 12)),
+                  const SizedBox(height: 18),
+                  _label('Nama Lengkap'),
+                  TextFormField(
+                    controller: _namaController,
+                    textInputAction: TextInputAction.next,
+                    textCapitalization: TextCapitalization.words,
+                    validator: (v) =>
+                        (v ?? '').trim().isEmpty ? 'Nama wajib diisi' : null,
+                  ),
+                  const SizedBox(height: 14),
+                  _label('Email'),
+                  TextFormField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: (v) {
+                      final teks = (v ?? '').trim();
+                      if (teks.isEmpty) return 'Email wajib diisi';
+                      if (!teks.contains('@') || !teks.contains('.')) {
+                        return 'Format alamat email belum valid (.id / .com)';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  _label('Kata Sandi'),
+                  TextFormField(
+                    controller: _passwordController,
+                    obscureText: _sembunyikanPassword,
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(
+                      suffixIcon: TextButton(
+                        onPressed: () => setState(() =>
+                            _sembunyikanPassword = !_sembunyikanPassword),
+                        child:
+                            Text(_sembunyikanPassword ? 'Lihat' : 'Sembunyi'),
+                      ),
+                    ),
+                    validator: (v) {
+                      if ((v ?? '').isEmpty) return 'Kata sandi wajib diisi';
+                      if (v!.length < 8) {
+                        return 'Kata sandi wajib minimal 8 karakter';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  _label('Konfirmasi Kata Sandi'),
+                  TextFormField(
+                    controller: _konfirmasiController,
+                    obscureText: _sembunyikanPassword,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _daftar(),
+                    validator: (v) => v != _passwordController.text
+                        ? 'Kata sandi tidak sama'
+                        : null,
+                  ),
+                  const SizedBox(height: 16),
+                  if (auth.pesanError != null) ...[
+                    InfoBox(
+                      jenis: JenisInfo.error,
+                      judul: auth.judulError,
+                      pesan: auth.pesanError!,
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  const InfoBox(
+                    jenis: JenisInfo.info,
+                    judul: 'Akun otomatis terdaftar sebagai Pengguna',
+                    pesan: 'Akun yang didaftarkan otomatis aktif sebagai Pengguna.',
+                  ),
+                  const SizedBox(height: 18),
+                  FilledButton(
+                    onPressed: auth.isLoading ? null : _daftar,
+                    child: auth.isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2.5, color: Colors.white),
+                          )
+                        : const Text('Daftar Sekarang'),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text('Sudah punya akun? ',
+                          style: TextStyle(fontSize: 13)),
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: const Text('Masuk',
+                            style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13)),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
