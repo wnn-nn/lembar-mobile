@@ -31,5 +31,11 @@ class UserModel {
       };
 
   /// Huruf pertama nama, dipakai untuk avatar.
-  String get inisial => name.isEmpty ? '?' : name[0].toUpperCase();
+  // String get inisial => name.isEmpty ? '?' : name[0].toUpperCase();
+  String get inisial {
+    final kata = name.trim().split(RegExp(r'\s+')).where((k) => k.isNotEmpty).toList();
+    if (kata.isEmpty) return '?';
+    if (kata.length == 1) return kata[0][0].toUpperCase();
+    return (kata[0][0] + kata[1][0]).toUpperCase();
+  }
 }
