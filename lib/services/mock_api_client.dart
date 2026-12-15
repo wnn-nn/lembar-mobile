@@ -22,12 +22,30 @@ class MockApiClient extends ApiClient {
   final Map<int, List<int>> _favorites = {}; // userId -> daftar bookId
   final Map<int, List<Map<String, dynamic>>> _carts = {}; // userId -> baris keranjang
   final List<Map<String, dynamic>> _merchRules = [
-    {'id': 1, 'min_quantity': 3, 'merch_name': 'Bookmark Eksklusif Lembar'},
-    {'id': 2, 'min_quantity': 5, 'merch_name': 'Canvas Tote Bag Lembar'},
+    {'id': 1, 'min_quantity': 3, 'merch_name': 'Bookmark', 'stock': 100},
+    {'id': 2, 'min_quantity': 5, 'merch_name': 'Tote bag', 'stock': 100},
   ];
   int _nextUserId = 3;
   int _nextCartId = 1;
   int _nextOrderId = 1;
+
+  static const Map<String, String> _genreCoverColors = {
+    'Romance': '7A1C32',
+    'Fantasy': '5B2A86',
+    'Mystery': '1F3A5F',
+    'Thriller': '2C2A4A',
+    'Action': '9A3412',
+    'Horror': '221518',
+    'Slice of Life': '1F5A44',
+    'Comedy': 'CC8A14',
+    'Science Fiction': '174B63',
+  };
+
+  static String _generateCoverUrl(String title, String genre) {
+    final bg = _genreCoverColors[genre] ?? '7A1C32';
+    final text = Uri.encodeComponent(title.trim()).replaceAll('%20', '+');
+    return 'https://placehold.co/400x600/$bg/FFFFFF.png?text=$text';
+  }
 
   // ---------------------------------------------------------------- data awal
   void _isiDataAwal() {
@@ -47,65 +65,85 @@ class MockApiClient extends ApiClient {
     });
 
     const namaGenre = [
-      'Fiksi Sejarah', 'Fantasi', 'Romansa', 'Misteri',
-      'Sci-Fi', 'Sastra Fiksi', 'Drama',
+      'Romance',
+      'Fantasy',
+      'Mystery',
+      'Thriller',
+      'Action',
+      'Horror',
+      'Slice of Life',
+      'Comedy',
+      'Science Fiction',
     ];
     for (var i = 0; i < namaGenre.length; i++) {
       _genres.add({'id': i + 1, 'name': namaGenre[i]});
     }
 
-    // Data demo mengikuti contoh di desain Figma. Cover dikosongkan,
-    // aplikasi membuat cover placeholder sendiri (tanpa gambar berhak cipta).
-    // Urutan: [judul, penulis, genre_id, kategori, harga, stok, sinopsis]
+    // Data demo diselaraskan dengan seed backend & database, lengkap dengan
+    // cover_url placehold.co 400x600 dan nama field persis mengikuti backend.
+    // Urutan: [title, author, genre_id, category, price, stock, synopsis]
     final data = <List<dynamic>>[
-      ['Laut Bercerita', 'Leila S. Chudori', 1, 'Novel', 95000, 14,
-        'Jakarta, Maret 1998. Di sebuah tempat gelap, Biru Laut dan kawan-kawannya menghadapi ketidakpastian. Sementara di rumah, keluarga terus menyiapkan harapan di meja makan setiap Minggu sore.'],
-      ['Serial Bumi', 'Tere Liye', 2, 'Novel', 89000, 8,
-        'Petualangan seorang remaja yang menemukan bahwa ada dunia lain yang berdampingan dengan dunia yang ia kenal.'],
-      ['Serial Bulan', 'Tere Liye', 2, 'Novel', 94000, 10,
-        'Perjalanan lanjutan melintasi dunia paralel, penuh persahabatan dan rahasia yang perlahan terungkap.'],
-      ['Cantik Itu Luka', 'Eka Kurniawan', 6, 'Novel', 115000, 6,
-        'Kisah keluarga lintas generasi yang dibungkus sejarah, mitos, dan nasib yang saling bertaut.'],
-      ['Hujan', 'Tere Liye', 5, 'Novel', 92000, 2,
-        'Di masa depan yang berubah oleh bencana, dua orang muda belajar tentang kehilangan dan melupakan.'],
-      ['Pulang', 'Tere Liye', 7, 'Novel', 99000, 0,
-        'Perjalanan seorang pemuda dengan masa lalu yang kelam untuk menemukan arti rumah.'],
-      ['Senja di Kota Tua', 'Alya Pramesti', 3, 'Novel', 68000, 12,
-        'Dua orang asing bertemu di sebuah toko buku tua dan menemukan surat yang mengubah hidup mereka.'],
-      ['Jejak di Rumah Biru', 'Nadira Lestari', 4, 'Novel', 75000, 15,
-        'Setiap malam ada satu benda hilang dari rumah biru. Seorang detektif muda mulai menyelidiki.'],
-      ['Kerajaan di Balik Kabut', 'Raka Wirandi', 2, 'Novel', 89000, 9,
-        'Seorang penjaga perpustakaan menemukan peta menuju kerajaan yang hilang ditelan kabut.'],
-      ['Surat untuk Hujan', 'Alya Pramesti', 3, 'Novel', 72000, 10,
-        'Setiap hujan turun, ia menulis satu surat yang tidak pernah dikirim.'],
-      ['Secangkir Pagi', 'Dewi Anggraini', 7, 'Novel', 64000, 18,
-        'Kisah hangat tentang pemilik kedai kecil dan para pelanggan yang datang membawa cerita.'],
-      ['Teka-Teki Perpustakaan', 'Nadira Lestari', 4, 'Novel', 77000, 13,
-        'Buku-buku di perpustakaan kota menyimpan kode yang menuntun ke satu harta karun.'],
-      ['Penjaga Gerbang Langit', 'Raka Wirandi', 2, 'Komik', 59000, 14,
-        'Tiga sahabat ditugaskan menjaga gerbang antara dunia manusia dan dunia awan.'],
-      ['Rumah di Ujung Dermaga', 'Dewi Anggraini', 6, 'Novel', 66000, 16,
-        'Seorang nelayan tua, cucunya, dan musim yang berganti di sebuah dermaga kecil.'],
-      ['Bayangan yang Mengikuti', 'Satria Nugraha', 4, 'Novel', 84000, 6,
-        'Bayangannya mulai bergerak sendiri. Hanya ia yang menyadarinya.'],
+      ['Senja di Peron Tujuh', 'Nara Wijaya', 1, 'novel', 78000, 12,
+        'Dua penumpang rutin bertemu saat senja dan perlahan saling mengenal.'],
+      ['Peta untuk Langit Kedua', 'Raka Anindya', 2, 'novel', 92000, 8,
+        'Seorang pembuat peta menemukan negeri yang hanya muncul dalam mimpi.'],
+      ['Surat dari Rumah Kaca', 'Mira Pradipta', 3, 'novel', 85000, 10,
+        'Surat tanpa nama membawa seorang penjaga rumah kaca pada rahasia lama.'],
+      ['Jam yang Berhenti Pukul Tiga', 'Dimas Aruna', 4, 'novel', 89000, 7,
+        'Sebuah jam rusak menjadi petunjuk dalam rangkaian kejadian ganjil.'],
+      ['Penjaga Mercusuar Utara', 'Sena Mahardika', 5, 'novel', 97000, 9,
+        'Penjaga mercusuar berusaha menyelamatkan kota pesisir dari ancaman.'],
+      ['Lorong Tanpa Jendela', 'Alya Paramita', 6, 'novel', 81000, 6,
+        'Renovasi sebuah gedung tua membuka lorong yang tidak ada di denah.'],
+      ['Kedai Roti Hari Minggu', 'Tara Kusuma', 7, 'novel', 72000, 14,
+        'Kisah hangat para pelanggan yang singgah di kedai roti kecil.'],
+      ['Klub Detektif Kucing', 'Bima Satya', 8, 'komik', 68000, 16,
+        'Sekelompok tetangga membentuk klub penyelidikan yang selalu kacau.'],
+      ['Hutan yang Mengingat Nama', 'Laras Wening', 2, 'novel', 94000, 5,
+        'Dua saudara mencari jalan pulang di hutan yang menyimpan ingatan.'],
+      ['Toko Musik Tengah Malam', 'Reno Baskara', 3, 'novel', 88000, 11,
+        'Piringan hitam langka mengungkap jejak pemilik toko sebelumnya.'],
+      ['Operasi Pulau Kecil', 'Niko Prasetya', 5, 'komik', 90000, 10,
+        'Tim penyelamat berpacu dengan waktu di pulau terpencil.'],
+      ['Rumah di Ujung Gang', 'Sari Laksmi', 6, 'novel', 76000, 8,
+        'Penghuni baru mendengar suara langkah dari rumah yang kosong.'],
+      ['Kopi, Hujan, dan Kita', 'Intan Pertiwi', 1, 'novel', 83000, 13,
+        'Dua sahabat lama bertemu kembali di sebuah kedai saat musim hujan.'],
+      ['Robot Penjaga Kebun', 'Galih Pramana', 9, 'komik', 99000, 7,
+        'Robot perawat tanaman belajar memahami arti merawat kehidupan.'],
+      ['Festival Layang-Layang', 'Dewi Anggara', 7, 'komik', 70000, 18,
+        'Persiapan festival menyatukan warga dari berbagai generasi.'],
+      ['Pencuri Bayangan', 'Arman Satria', 4, 'novel', 86000, 6,
+        'Seorang fotografer menemukan bayangan asing di setiap hasil fotonya.'],
+      ['Akademi Penyihir Pemula', 'Tio Mahesa', 2, 'komik', 96000, 9,
+        'Murid baru belajar sihir sambil menghadapi ujian yang tak terduga.'],
+      ['Misi: Menyelamatkan Bekal', 'Citra Nirmala', 8, 'komik', 65000, 15,
+        'Tiga teman menjalankan misi besar untuk menemukan kotak makan hilang.'],
+      ['Bintang di Atas Kota', 'Rafi Kurnia', 9, 'novel', 91000, 8,
+        'Sinyal dari observatorium kecil mengubah kehidupan seorang teknisi.'],
+      ['Kamar Nomor Delapan', 'Nadia Putri', 3, 'novel', 84000, 7,
+        'Penginapan keluarga menyimpan daftar tamu dengan satu nama yang sama.'],
     ];
 
     for (var i = 0; i < data.length; i++) {
       final d = data[i];
       final genre = _genres.firstWhere((g) => g['id'] == d[2]);
+      final genreName = genre['name'] as String;
+      final timestamp =
+          DateTime.utc(2026, 11, 1).add(Duration(days: i)).toIso8601String();
       _books.add({
         'id': i + 1,
         'title': d[0],
         'author': d[1],
-        'genre_id': d[2],
-        'genre': genre['name'],
         'category': d[3],
+        'genre_id': d[2],
+        'genre': genreName,
+        'synopsis': d[6],
         'price': d[4],
         'stock': d[5],
-        'synopsis': d[6],
-        'cover_url': null,
-        'created_at':
-            DateTime(2026, 11, 1).add(Duration(days: i)).toIso8601String(),
+        'cover_url': _generateCoverUrl(d[0] as String, genreName),
+        'created_at': timestamp,
+        'updated_at': timestamp,
       });
     }
   }
@@ -129,6 +167,9 @@ class MockApiClient extends ApiClient {
 
   @override
   Future<ApiResponse> delete(String path) => _tangani('DELETE', path);
+
+  @override
+  Future<bool> cekKesehatan() async => true;
 
   Future<ApiResponse> _tangani(
     String method,
@@ -216,8 +257,8 @@ class MockApiClient extends ApiClient {
       if (!email.contains('@')) {
         errors.add({'field': 'email', 'message': 'Format email tidak valid'});
       }
-      if (password.length < 6) {
-        errors.add({'field': 'password', 'message': 'Kata sandi minimal 6 karakter'});
+      if (password.length < 8) {
+        errors.add({'field': 'password', 'message': 'Kata sandi minimal 8 karakter'});
       }
       if (errors.isNotEmpty) {
         throw ApiException('Validasi gagal.',
@@ -371,7 +412,13 @@ class MockApiClient extends ApiClient {
         }
       }
     }
-    return terpilih == null ? null : {'name': terpilih['merch_name']};
+    return terpilih == null
+        ? null
+        : {
+            'id': terpilih['id'],
+            'min_quantity': terpilih['min_quantity'],
+            'merch_name': terpilih['merch_name'],
+          };
   }
 
   Map<String, dynamic> _bentukKeranjang(int uid) {
@@ -385,17 +432,24 @@ class MockApiClient extends ApiClient {
       totalQty += qty;
       totalHarga += (buku['price'] as int) * qty;
       items.add({
-        'id': it['id'],
+        'item_id': it['id'],
         'book_id': it['book_id'],
         'quantity': qty,
-        'book': buku,
+        'title': buku['title'],
+        'author': buku['author'],
+        'category': buku['category'],
+        'genre_id': buku['genre_id'],
+        'genre': buku['genre'],
+        'price': '${buku['price']}.00',
+        'stock': buku['stock'],
+        'cover_url': buku['cover_url'],
       });
     }
     return {
       'items': items,
       'total_quantity': totalQty,
-      'total_price': totalHarga,
-      'merch': _merchUntuk(totalQty),
+      'total_price': '$totalHarga.00',
+      'merchandise': _merchUntuk(totalQty),
     };
   }
 
@@ -484,8 +538,8 @@ class MockApiClient extends ApiClient {
       totalHarga += (buku['price'] as int) * qty;
       items.add({
         'book_id': buku['id'],
-        'title': buku['title'],
-        'price': buku['price'],
+        'book_title': buku['title'],
+        'price': '${buku['price']}.00',
         'quantity': qty,
       });
       buku['stock'] = (buku['stock'] as int) - qty;
@@ -494,9 +548,9 @@ class MockApiClient extends ApiClient {
     final pesanan = {
       'id': _nextOrderId++,
       'user_id': uid,
-      'total_price': totalHarga,
+      'total_price': '$totalHarga.00',
       'total_quantity': totalQty,
-      'merch_name': merch?['name'],
+      'merch_name': merch?['merch_name'],
       'created_at': DateTime.now().toIso8601String(),
       'items': items,
     };

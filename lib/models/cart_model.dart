@@ -24,7 +24,7 @@ class CartItemModel {
       book = BookModel.fromJson(json).copyWith(id: bookId);
     }
     return CartItemModel(
-      id: toInt(json['id']),
+      id: toInt(json['item_id'] ?? json['id']),
       book: book,
       quantity: toInt(json['quantity'], 1),
     );
@@ -60,9 +60,9 @@ class CartModel {
         ? toInt(json['total_price'])
         : items.fold<int>(0, (a, b) => a + b.subtotal);
 
-    // merch bisa berupa objek {name}, teks, atau kosong
+    // merch bisa berupa objek {merch_name / name}, teks, atau kosong
     String? merch;
-    final m = json['merch'] ?? json['merch_name'];
+    final m = json['merchandise'] ?? json['merch'] ?? json['merch_name'];
     if (m is Map) {
       merch = toStr(m['name'] ?? m['merch_name']);
     } else if (m != null) {

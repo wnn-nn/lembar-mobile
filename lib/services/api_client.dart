@@ -73,6 +73,7 @@ abstract class ApiClient {
   Future<ApiResponse> put(String path, {Map<String, dynamic>? body});
   Future<ApiResponse> patch(String path, {Map<String, dynamic>? body});
   Future<ApiResponse> delete(String path);
+  Future<bool> cekKesehatan();
 }
 
 /// Memanggil REST API Back-End lewat paket http.
@@ -117,6 +118,22 @@ class HttpApiClient extends ApiClient {
   @override
   Future<ApiResponse> delete(String path) =>
       _kirim(() => _client.delete(_uri(path, null), headers: _header));
+
+  @override
+  Future<bool> cekKesehatan() async {
+    try {
+      final res = await _client
+          .get(Uri.parse(ApiConfig.healthUrl), headers: const {'Accept': 'application/json'})
+          .timeout(ApiConfig.batasWaktu);
+      if (res.statusCode != 200) return false;
+      final json = jsonDecode(utf8.decode(res.bodyBytes));
+      if (json is! Map<String, dynamic>) return false;
+      final data = json['data'];
+      return json['success'] == true && data is Map && data['status'] == 'ok';
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<ApiResponse> _kirim(Future<http.Response> Function() request) async {
     try {

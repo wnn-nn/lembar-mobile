@@ -102,7 +102,7 @@ class HomeView extends StatelessWidget {
                         context.read<TabViewModel>().pilih(1);
                       },
                       decoration: const InputDecoration(
-                        hintText: 'Cari judul, penulis, genre...',
+                        hintText: 'Cari judul, penulis...',
                         prefixIcon:
                             Icon(Icons.search, color: AppColors.textMuted),
                       ),

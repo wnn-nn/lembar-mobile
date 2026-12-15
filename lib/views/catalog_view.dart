@@ -264,7 +264,7 @@ class _CatalogViewState extends State<CatalogView> {
               onSubmitted: vm.cariSekarang,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Cari judul, penulis, genre...',
+                hintText: 'Cari judul, penulis...',
                 prefixIcon:
                     const Icon(Icons.search, color: AppColors.textMuted),
                 suffixIcon: vm.kataKunci.isEmpty

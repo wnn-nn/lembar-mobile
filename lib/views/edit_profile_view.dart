@@ -87,8 +87,12 @@ class _EditProfileViewState extends State<EditProfileView> {
                     TextFormField(
                       controller: _namaController,
                       textCapitalization: TextCapitalization.words,
-                      validator: (v) =>
-                          (v ?? '').trim().isEmpty ? 'Nama wajib diisi' : null,
+                      validator: (v) {
+                        final teks = (v ?? '').trim();
+                        if (teks.isEmpty) return 'Nama wajib diisi';
+                        if (teks.length < 2) return 'Nama minimal 2 karakter';
+                        return null;
+                      },
                     ),
                     const SizedBox(height: 14),
                     _label('Email Akun'),

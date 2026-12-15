@@ -68,8 +68,11 @@ class AuthService {
   }
 
   /// PUT /api/auth/me
-  Future<UserModel> ubahProfil(String name) async {
-    final res = await _api.put('/auth/me', body: {'name': name});
+  Future<UserModel> ubahProfil(String name, String email) async {
+    final res = await _api.put('/auth/me', body: {
+      'name': name,
+      'email': email,
+    });
     return UserModel.fromJson(toMap(res.data));
   }
 }

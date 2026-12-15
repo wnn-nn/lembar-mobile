@@ -18,7 +18,7 @@ class OrderItemModel {
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
     return OrderItemModel(
       bookId: toIntOrNull(json['book_id']),
-      title: toStr(json['title']),
+      title: toStr(json['book_title'] ?? json['title']),
       price: toInt(json['price']),
       quantity: toInt(json['quantity'], 1),
     );

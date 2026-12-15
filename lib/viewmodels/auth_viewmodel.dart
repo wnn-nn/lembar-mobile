@@ -68,7 +68,7 @@ class AuthViewModel extends ChangeNotifier {
       if (e is ApiException && e.statusCode == 401) {
         judulError = 'Email atau kata sandi salah';
         pesanError =
-            'Periksa kembali kredensial akun Pengguna atau coba reset sandi kamu.';
+            'Periksa kembali email dan kata sandi akun Pengguna yang Anda daftarkan.';
       } else {
         pesanError = ambilPesanError(e);
       }
@@ -83,11 +83,18 @@ class AuthViewModel extends ChangeNotifier {
   Future<bool> register(String name, String email, String password) async {
     isLoading = true;
     pesanError = null;
+    judulError = null;
     notifyListeners();
     try {
       await _service.register(name.trim(), email.trim(), password);
     } catch (e) {
-      pesanError = ambilPesanError(e);
+      if (e is ApiException && e.statusCode == 409) {
+        judulError = 'Email sudah terdaftar';
+        pesanError =
+            'Email ${email.trim()} sudah memiliki akun. Silakan masuk dengan kata sandi akun tersebut atau gunakan email lain.';
+      } else {
+        pesanError = ambilPesanError(e);
+      }
       isLoading = false;
       notifyListeners();
       return false;
@@ -113,9 +120,10 @@ class AuthViewModel extends ChangeNotifier {
   Future<bool> ubahProfil(String nama) async {
     isLoading = true;
     pesanError = null;
+    judulError = null;
     notifyListeners();
     try {
-      final baru = await _service.ubahProfil(nama.trim());
+      final baru = await _service.ubahProfil(nama.trim(), user?.email ?? '');
       // jaga data lama kalau Back-End hanya mengirim sebagian
       user = UserModel(
         id: baru.id != 0 ? baru.id : (user?.id ?? 0),
