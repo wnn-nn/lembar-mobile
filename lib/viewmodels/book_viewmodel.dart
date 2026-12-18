@@ -58,8 +58,7 @@ class BookViewModel extends ChangeNotifier {
   /// Jumlah filter aktif untuk label tombol "Filter (n)".
   int get jumlahFilterAktif =>
       (genreTerpilih != null ? 1 : 0) +
-      (hanyaStokTersedia ? 1 : 0) +
-      (urutan != 'newest' ? 1 : 0);
+      (hanyaStokTersedia ? 1 : 0);
 
   // Mengecek apakah ada kata kunci pencarian atau filter yang sedang aktif
   bool get adaPencarianAtauFilter =>
