@@ -17,6 +17,7 @@ class LembarMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Gambar simbol logo menggunakan CustomPaint agar tajam di semua ukuran layar
     return SizedBox(
       width: tinggi,
       height: tinggi,
@@ -25,6 +26,7 @@ class LembarMark extends StatelessWidget {
   }
 }
 
+// Pelukis kustom untuk menggambar 3 lembar buku pada logo Lembar
 class _MarkPainter extends CustomPainter {
   final Color warnaTegak;
   final Color warnaEmas;
@@ -32,23 +34,26 @@ class _MarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Hitung ukuran lebar dan radius sudut tiap lembar berdasarkan ukuran kanvas
     final w = size.width;
     final h = size.height;
     final lebar = w * 0.24;
     final sudut = Radius.circular(lebar * 0.3);
     final cat = Paint()..color = warnaTegak;
 
+    // Gambar lembar tegak pertama (paling kiri)
     canvas.drawRRect(
       RRect.fromRectAndRadius(Rect.fromLTWH(0, h * 0.05, lebar, h * 0.9), sudut),
       cat,
     );
+    // Gambar lembar tegak kedua (tengah)
     canvas.drawRRect(
       RRect.fromRectAndRadius(
           Rect.fromLTWH(w * 0.34, h * 0.05, lebar, h * 0.9), sudut),
       cat,
     );
 
-    // lembar ketiga: emas dan miring
+    // Gambar lembar ketiga berwarna emas yang dimiringkan ke kanan
     canvas.save();
     canvas.translate(w * 0.84, h * 0.5);
     canvas.rotate(0.3);
@@ -63,6 +68,7 @@ class _MarkPainter extends CustomPainter {
   }
 
   @override
+  // Gambar ulang hanya jika warna logo berubah
   bool shouldRepaint(covariant _MarkPainter old) =>
       old.warnaTegak != warnaTegak || old.warnaEmas != warnaEmas;
 }
@@ -76,6 +82,7 @@ class LembarWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Susun simbol logo dan tulisan "Lembar" secara horizontal
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

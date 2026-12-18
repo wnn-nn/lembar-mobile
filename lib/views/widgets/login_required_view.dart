@@ -32,21 +32,26 @@ class LoginRequiredView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Ikon gembok bulat penanda fitur memerlukan login
             const IkonBulat(Icons.lock_outline_rounded, ukuran: 96),
             const SizedBox(height: 18),
+            // Judul halaman ajakan masuk
             Text(judul,
                 textAlign: TextAlign.center,
                 style:
                     const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
+            // Keterangan alasan perlu login untuk fitur ini
             Text(keterangan,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.textMuted, height: 1.45)),
             const SizedBox(height: 18),
+            // Kartu daftar manfaat jika masuk sebagai Pengguna
             KartuPutih(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Tampilkan setiap poin manfaat; poin terakhir disorot warna emas
                   for (var i = 0; i < manfaat.length; i++)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -65,6 +70,7 @@ class LoginRequiredView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
+            // Tombol untuk menuju halaman login
             FilledButton(
               onPressed: () => Navigator.push(
                 context,
@@ -73,6 +79,7 @@ class LoginRequiredView extends StatelessWidget {
               child: const Text('Masuk ke Akun Lembar'),
             ),
             const SizedBox(height: 10),
+            // Tombol untuk menuju halaman pendaftaran akun baru
             OutlinedButton(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
@@ -85,6 +92,7 @@ class LoginRequiredView extends StatelessWidget {
               child: const Text('Daftar Akun Pengguna Baru'),
             ),
             const SizedBox(height: 8),
+            // Tombol untuk kembali melihat Katalog dalam Mode Tamu (tab indeks 1)
             TextButton(
               onPressed: () => context.read<TabViewModel>().pilih(1),
               child: const Text('← Kembali Lihat Katalog sebagai Tamu'),

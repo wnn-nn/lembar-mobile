@@ -17,8 +17,11 @@ import 'widgets/session_helper.dart';
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
 
+  // Fungsi untuk proses keluar akun (logout) dengan konfirmasi
   Future<void> _keluar(BuildContext context) async {
+    // Ambil data pengguna saat ini
     final user = context.read<AuthViewModel>().user;
+    // Tampilkan dialog konfirmasi sebelum logout
     final yakin = await tampilkanKonfirmasi(
       context,
       ikon: Icons.logout,
@@ -27,19 +30,26 @@ class ProfileView extends StatelessWidget {
           'Sesi ${user?.name ?? 'kamu'} akan dihapus dari perangkat ini. Favorit & Keranjang tetap tersimpan di akunmu.',
       teksYa: 'Ya, Logout',
     );
+    // Batalkan jika pengguna memilih batal atau layar sudah tertutup
     if (!yakin || !context.mounted) return;
 
+    // Ambil AuthViewModel dan TabViewModel
     final auth = context.read<AuthViewModel>();
     final tab = context.read<TabViewModel>();
+    // Kosongkan data favorit, keranjang, dan pesanan di memori aplikasi
     bersihkanSetelahLogout(context);
+    // Hapus sesi login dari penyimpanan HP
     await auth.logout();
+    // Pindahkan tab aktif kembali ke Beranda (indeks 0)
     tab.pilih(0);
   }
 
   @override
   Widget build(BuildContext context) {
+    // Pantau data pengguna yang sedang login
     final user = context.watch<AuthViewModel>().user;
 
+    // Jika belum login (mode tamu), tampilkan halaman ajakan login
     if (user == null) {
       return Scaffold(
         appBar: AppBar(
@@ -54,10 +64,12 @@ class ProfileView extends StatelessWidget {
       );
     }
 
+    // Hitung jumlah favorit, item keranjang, dan riwayat pesanan pengguna
     final jumlahFavorit = context.watch<FavoriteViewModel>().daftar.length;
     final jumlahKeranjang = context.watch<CartViewModel>().totalQuantity;
     final jumlahPesanan = context.watch<OrderViewModel>().daftar.length;
 
+    // Widget bantuan untuk membuat kotak angka statistik profil
     Widget statistik(String angka, String label, {bool emas = false}) =>
         Expanded(
           child: Container(
@@ -87,7 +99,7 @@ class ProfileView extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Kepala burgundy
+            // Kepala profil berwarna burgundy berisi avatar, nama, dan email
             Container(
               width: double.infinity,
               color: AppColors.primary,
@@ -103,6 +115,7 @@ class ProfileView extends StatelessWidget {
                               fontSize: 14,
                               fontWeight: FontWeight.w600)),
                       const SizedBox(height: 16),
+                      // Lingkaran inisial nama pengguna
                       CircleAvatar(
                         radius: 38,
                         backgroundColor: AppColors.accent,
@@ -113,11 +126,13 @@ class ProfileView extends StatelessWidget {
                                 fontWeight: FontWeight.w800)),
                       ),
                       const SizedBox(height: 10),
+                      // Nama lengkap pengguna
                       Text(user.name,
                           style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.w800)),
+                      // Alamat email pengguna
                       Text(user.email,
                           style: const TextStyle(
                               color: Colors.white70, fontSize: 12)),
@@ -126,12 +141,14 @@ class ProfileView extends StatelessWidget {
                 ),
               ),
             ),
+            // Geser kartu statistik ke atas agar menumpuk sedikit di bagian kepala burgundy
             Transform.translate(
               offset: const Offset(0, -24),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
+                    // Baris berisi 3 kotak statistik: Favorit, Keranjang, Pesanan
                     Row(
                       children: [
                         statistik('$jumlahFavorit', 'Favorit'),
@@ -142,6 +159,7 @@ class ProfileView extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 14),
+                    // Kotak daftar menu pengaturan dan informasi akun
                     Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
@@ -150,6 +168,7 @@ class ProfileView extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
+                          // Menu buka halaman ubah profil
                           _menu(
                             'Kelola Profil Pengguna',
                             () => Navigator.push(
@@ -159,6 +178,7 @@ class ProfileView extends StatelessWidget {
                             ),
                           ),
                           const Divider(height: 1),
+                          // Menu buka halaman riwayat pesanan
                           _menu(
                             'Riwayat Pesanan Simulasi',
                             () => Navigator.push(
@@ -168,6 +188,7 @@ class ProfileView extends StatelessWidget {
                             ),
                           ),
                           const Divider(height: 1),
+                          // Menu buka halaman info bonus merchandise
                           _menu(
                             'Info Bonus Merchandise',
                             () => Navigator.push(
@@ -177,6 +198,7 @@ class ProfileView extends StatelessWidget {
                             ),
                           ),
                           const Divider(height: 1),
+                          // Baris informasi status akun aktif
                           const Padding(
                             padding: EdgeInsets.all(16),
                             child: Row(
@@ -197,6 +219,7 @@ class ProfileView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 14),
+                    // Tombol keluar akun berwarna merah muda
                     GestureDetector(
                       onTap: () => _keluar(context),
                       child: Container(
@@ -226,6 +249,7 @@ class ProfileView extends StatelessWidget {
     );
   }
 
+  // Widget bantuan untuk membuat satu baris menu yang bisa diketuk
   Widget _menu(String judul, VoidCallback onTap) {
     return ListTile(
       title: Text(judul,

@@ -30,10 +30,12 @@ class Pill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Tampilkan ikon di sebelah kiri teks jika parameter ikon diisi
           if (ikon != null) ...[
             Icon(ikon, size: ukuranFont + 2, color: warnaTeks),
             const SizedBox(width: 4),
           ],
+          // Teks di dalam pil dipotong dengan elipsis jika terlalu panjang
           Flexible(
             child: Text(
               teks,
@@ -61,18 +63,21 @@ class StokBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Jika stok habis (0 atau kurang), tampilkan pill merah
     if (stok <= 0) {
       return Pill('Stok: 0',
           latar: AppColors.errorBg,
           warnaTeks: AppColors.errorText,
           ukuranFont: ukuranFont);
     }
+    // Jika stok menipis (1 sampai 3), tampilkan pill peringatan kuning
     if (stok <= 3) {
       return Pill('Sisa Stok: $stok',
           latar: AppColors.warningBg,
           warnaTeks: AppColors.warningText,
           ukuranFont: ukuranFont);
     }
+    // Jika stok aman (> 3), tampilkan pill hijau
     return Pill('Stok: $stok',
         latar: AppColors.successBg,
         warnaTeks: AppColors.successText,
@@ -99,10 +104,12 @@ class InfoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Variabel warna latar, teks, garis tepi, dan ikon bawaan sesuai jenis info
     late Color latar;
     late Color teks;
     late Color garis;
     late IconData ikonBawaan;
+    // Pilih palet warna dan ikon berdasarkan jenis kotak informasi
     switch (jenis) {
       case JenisInfo.info:
         latar = AppColors.infoBg;
@@ -147,12 +154,14 @@ class InfoBox extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Tampilkan ikon kustom jika ada, kalau tidak pakai ikon bawaan jenisnya
           Icon(ikon ?? ikonBawaan, size: 18, color: teks),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Tampilkan judul tebal jika parameter judul diisi
                 if (judul != null)
                   Text(judul!,
                       style: TextStyle(
@@ -160,6 +169,7 @@ class InfoBox extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           fontSize: 13)),
                 if (judul != null) const SizedBox(height: 2),
+                // Tampilkan isi pesan informasi
                 Text(pesan,
                     style: TextStyle(
                         color: teks, fontSize: 12, height: 1.35)),

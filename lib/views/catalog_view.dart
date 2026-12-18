@@ -19,12 +19,15 @@ class CatalogView extends StatefulWidget {
 }
 
 class _CatalogViewState extends State<CatalogView> {
+  // Pengontrol posisi gulir daftar buku untuk pagination
   final ScrollController _scroll = ScrollController();
+  // Pengontrol teks kolom pencarian buku
   final TextEditingController _cari = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+    // Dengarkan perubahan posisi scroll untuk memuat halaman buku berikutnya
     _scroll.addListener(() {
       // dekat dasar daftar -> muat halaman berikutnya
       if (_scroll.position.pixels >= _scroll.position.maxScrollExtent - 300) {
@@ -35,17 +38,21 @@ class _CatalogViewState extends State<CatalogView> {
 
   @override
   void dispose() {
+    // Bebaskan controller saat halaman ditutup agar tidak bocor memori
     _scroll.dispose();
     _cari.dispose();
     super.dispose();
   }
 
+  /// Tampilkan panel bottom sheet untuk memilih genre, urutan, dan filter stok.
   Future<void> _bukaFilter() async {
     final vm = context.read<BookViewModel>();
+    // Salin nilai filter aktif ke variabel sementara di dalam sheet
     int? genre = vm.genreTerpilih;
     String urutan = vm.urutan;
     bool hanyaStok = vm.hanyaStokTersedia;
 
+    // Buka bottom sheet dan tunggu hasil apakah pengguna menekan "Terapkan Filter"
     final terapkan = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -55,6 +62,7 @@ class _CatalogViewState extends State<CatalogView> {
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
+          // Helper untuk membuat tombol pill/chip pilihan genre
           Widget chip(String label, bool aktif, VoidCallback onTap) =>
               GestureDetector(
                 onTap: () => setSheet(onTap),
@@ -76,6 +84,7 @@ class _CatalogViewState extends State<CatalogView> {
                 ),
               );
 
+          // Helper untuk membuat judul seksi di dalam bottom sheet
           Widget judulBagian(String teks) => Padding(
                 padding: const EdgeInsets.only(top: 16, bottom: 8),
                 child: Text(teks,
@@ -94,6 +103,7 @@ class _CatalogViewState extends State<CatalogView> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Garis pegangan kecil di bagian atas bottom sheet
                     Center(
                       child: Container(
                         width: 44,
@@ -105,6 +115,7 @@ class _CatalogViewState extends State<CatalogView> {
                       ),
                     ),
                     const SizedBox(height: 14),
+                    // Judul panel dan tombol Reset ke pengaturan awal
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -121,6 +132,7 @@ class _CatalogViewState extends State<CatalogView> {
                         ),
                       ],
                     ),
+                    // Pilihan genre buku
                     judulBagian('GENRE BUKU FIKSI'),
                     Wrap(
                       spacing: 8,
@@ -131,6 +143,7 @@ class _CatalogViewState extends State<CatalogView> {
                           chip(g.name, genre == g.id, () => genre = g.id),
                       ],
                     ),
+                    // Pilihan urutan tampilan buku
                     judulBagian('URUTKAN BERDASARKAN'),
                     for (final e in BookViewModel.pilihanUrutan.entries)
                       GestureDetector(
@@ -175,6 +188,7 @@ class _CatalogViewState extends State<CatalogView> {
                         ),
                       ),
                     const SizedBox(height: 4),
+                    // Kotak centang untuk menyaring hanya buku yang stoknya masih ada
                     GestureDetector(
                       onTap: () => setSheet(() => hanyaStok = !hanyaStok),
                       child: Row(
@@ -194,6 +208,7 @@ class _CatalogViewState extends State<CatalogView> {
                       ),
                     ),
                     const SizedBox(height: 18),
+                    // Tombol untuk menerapkan filter terpilih dan menutup bottom sheet
                     FilledButton(
                       onPressed: () => Navigator.pop(ctx, true),
                       child: const Text('Terapkan Filter'),
@@ -207,6 +222,7 @@ class _CatalogViewState extends State<CatalogView> {
       ),
     );
 
+    // Jika pengguna menekan Terapkan Filter, perbarui filter di BookViewModel
     if (terapkan == true && mounted) {
       vm.terapkanFilter(genreId: genre, urutanBaru: urutan, hanyaStok: hanyaStok);
     }
@@ -214,6 +230,7 @@ class _CatalogViewState extends State<CatalogView> {
 
   @override
   Widget build(BuildContext context) {
+    // Pantau daftar buku dan status tab aktif
     final vm = context.watch<BookViewModel>();
     final tab = context.watch<TabViewModel>();
 
@@ -233,7 +250,9 @@ class _CatalogViewState extends State<CatalogView> {
       );
     }
 
+    // Ambil daftar buku yang tampil setelah filter lokal (misalnya hanya stok tersedia)
     final tampil = vm.bukuKatalogTampil;
+    // Ambil nama genre yang sedang dipilih (jika ada)
     final namaGenre = vm.namaGenre(vm.genreTerpilih);
 
     return Scaffold(
@@ -242,6 +261,7 @@ class _CatalogViewState extends State<CatalogView> {
         title: const Text('Katalog Fiksi',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
         actions: [
+          // Tampilkan jumlah total buku di kanan AppBar
           Center(
             child: Padding(
               padding: const EdgeInsets.only(right: 20),
@@ -256,6 +276,7 @@ class _CatalogViewState extends State<CatalogView> {
       ),
       body: Column(
         children: [
+          // Kolom pencarian judul atau penulis buku
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
             child: TextField(
@@ -267,6 +288,7 @@ class _CatalogViewState extends State<CatalogView> {
                 hintText: 'Cari judul, penulis...',
                 prefixIcon:
                     const Icon(Icons.search, color: AppColors.textMuted),
+                // Tampilkan tombol silang untuk menghapus kata kunci saat kolom tidak kosong
                 suffixIcon: vm.kataKunci.isEmpty
                     ? null
                     : IconButton(
@@ -277,10 +299,12 @@ class _CatalogViewState extends State<CatalogView> {
               ),
             ),
           ),
+          // Baris tombol Filter dan tombol Urutan di bawah kolom pencarian
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
             child: Row(
               children: [
+                // Tombol untuk membuka panel filter
                 Expanded(
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
@@ -293,6 +317,7 @@ class _CatalogViewState extends State<CatalogView> {
                   ),
                 ),
                 const SizedBox(width: 10),
+                // Tombol ringkas yang menampilkan urutan aktif dan membuka panel filter
                 Expanded(
                   flex: 2,
                   child: OutlinedButton(
@@ -309,6 +334,7 @@ class _CatalogViewState extends State<CatalogView> {
               ],
             ),
           ),
+          // Tampilkan ringkasan hasil pencarian/filter jika sedang aktif dan tidak loading
           if (vm.adaPencarianAtauFilter && !vm.isLoadingKatalog)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
@@ -333,16 +359,20 @@ class _CatalogViewState extends State<CatalogView> {
               ),
             ),
           const SizedBox(height: 4),
+          // Area utama untuk menampilkan grid buku, loading skeleton, kosong, atau error
           Expanded(child: _isi(vm, tampil, namaGenre)),
         ],
       ),
     );
   }
 
+  /// Pilih tampilan isi katalog sesuai kondisi loading, error, kosong, atau ada data.
   Widget _isi(BookViewModel vm, List<BookModel> tampil, String? namaGenre) {
+    // Tampilkan placeholder skeleton saat memuat katalog pertama kali
     if (vm.isLoadingKatalog && vm.bukuKatalog.isEmpty) {
       return const SkeletonGrid();
     }
+    // Tampilkan layar error jika gagal mengambil data katalog
     if (vm.errorKatalog != null && vm.bukuKatalog.isEmpty) {
       return ErrorView(
         judul: 'Gagal Memuat Data Katalog',
@@ -351,6 +381,7 @@ class _CatalogViewState extends State<CatalogView> {
         onCobaLagi: vm.muatKatalog,
       );
     }
+    // Tampilkan layar kosong beserta tombol reset dan saran pencarian jika tidak ada hasil
     if (tampil.isEmpty) {
       final kata = vm.kataKunci.trim();
       final keterangan = kata.isNotEmpty
@@ -373,6 +404,7 @@ class _CatalogViewState extends State<CatalogView> {
                     fontSize: 12,
                     fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
+            // Chip saran kata kunci populer yang bisa langsung diklik
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -401,6 +433,7 @@ class _CatalogViewState extends State<CatalogView> {
       );
     }
 
+    // Tampilkan grid 2 kolom buku yang bisa ditarik ke bawah untuk memuat ulang
     return RefreshIndicator(
       color: AppColors.primary,
       onRefresh: vm.muatKatalog,
@@ -414,6 +447,7 @@ class _CatalogViewState extends State<CatalogView> {
           crossAxisSpacing: 14,
           childAspectRatio: 0.5,
         ),
+        // Tambahkan 1 slot loading di akhir grid jika sedang memuat halaman berikutnya
         itemCount: tampil.length + (vm.isLoadingMore ? 1 : 0),
         itemBuilder: (context, index) {
           if (index >= tampil.length) return const LoadingView();

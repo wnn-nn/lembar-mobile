@@ -20,19 +20,26 @@ class BonusInfoView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Pantau data keranjang untuk melihat jumlah buku dan aturan bonus
     final cart = context.watch<CartViewModel>();
+    // Pakai aturan bonus dari server jika ada, atau pakai aturan bawaan jika kosong
     final aturan = cart.aturanMerch.isNotEmpty
         ? cart.aturanMerch
         : const [
             MerchRuleModel(minQuantity: 3, name: 'Bookmark Eksklusif Lembar'),
             MerchRuleModel(minQuantity: 5, name: 'Canvas Tote Bag Lembar'),
           ];
+    // Ambil total jumlah buku di keranjang saat ini
     final qty = cart.totalQuantity;
+    // Ambil nomor tier bonus yang sedang aktif (0 jika belum dapat)
     final tierAktif = cart.bonus?.tier ?? 0;
+    // Ambil batas minimal buku untuk tier pertama
     final pertama = aturan.first.minQuantity;
 
+    // Buat teks rentang jumlah buku untuk setiap kartu tier
     String rentang(int i) {
       final a = aturan[i];
+      // Jika tier terakhir, tampilkan tanda >=; jika bukan, tampilkan rentang sampai sebelum tier berikutnya
       return i == aturan.length - 1
           ? '≥ ${a.minQuantity} BUKU'
           : '${a.minQuantity} – ${aturan[i + 1].minQuantity - 1} BUKU';
@@ -42,6 +49,7 @@ class BonusInfoView extends StatelessWidget {
       backgroundColor: AppColors.surface,
       body: Column(
         children: [
+          // Header berwarna utama di bagian atas layar
           Container(
             width: double.infinity,
             color: AppColors.primary,
@@ -52,11 +60,13 @@ class BonusInfoView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Baris tombol kembali dan judul halaman
                     Row(
                       children: [
                         IconButton(
                           icon:
                               const Icon(Icons.arrow_back, color: Colors.white),
+                          // Tutup halaman ini saat tombol kembali ditekan
                           onPressed: () => Navigator.pop(context),
                         ),
                         const Text('Bonus Merchandise',
@@ -66,6 +76,7 @@ class BonusInfoView extends StatelessWidget {
                                 fontSize: 15)),
                       ],
                     ),
+                    // Judul besar promosi bonus merchandise
                     Padding(
                       padding: const EdgeInsets.only(left: 12),
                       child: Column(
@@ -94,11 +105,12 @@ class BonusInfoView extends StatelessWidget {
               ),
             ),
           ),
+          // Daftar kartu penjelasan tier bonus yang bisa digulir
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                // Belum dapat bonus
+                // Kartu kondisi saat jumlah buku belum memenuhi batas bonus
                 KartuPutih(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,18 +129,23 @@ class BonusInfoView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
+                // Tampilkan satu kartu untuk setiap tier bonus yang tersedia
                 for (var i = 0; i < aturan.length; i++) ...[
                   _KartuTier(
                     label: 'TIER ${i + 1}: ${rentang(i)}',
                     nama: aturan[i].name,
+                    // Pakai teks promosi bawaan jika tersedia untuk indeks ini
                     keterangan: i < _keterangan.length
                         ? _keterangan[i]
                         : 'Hadiah gratis untuk pembelian ≥ ${aturan[i].minQuantity} buku.',
+                    // Tandai tier sedang aktif jika sesuai dengan total buku di keranjang
                     aktif: tierAktif == i + 1 && qty > 0,
+                    // Tandai apakah ini tier paling tinggi
                     tertinggi: i == aturan.length - 1,
                   ),
                   const SizedBox(height: 12),
                 ],
+                // Kotak catatan aturan bahwa bonus tidak digabung
                 const InfoBox(
                   jenis: JenisInfo.info,
                   judul: 'Ketentuan Bonus (Tidak Digabung)',
@@ -138,6 +155,7 @@ class BonusInfoView extends StatelessWidget {
               ],
             ),
           ),
+          // Bagian tombol aksi di bawah layar untuk langsung membuka tab Keranjang
           Container(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
             decoration: const BoxDecoration(
@@ -152,6 +170,7 @@ class BonusInfoView extends StatelessWidget {
                   foregroundColor: AppColors.textInk,
                 ),
                 onPressed: () {
+                  // Kembali ke halaman awal lalu pindah ke tab Keranjang (indeks 3)
                   final nav = Navigator.of(context);
                   final tab = context.read<TabViewModel>();
                   nav.popUntil((r) => r.isFirst);
@@ -167,6 +186,7 @@ class BonusInfoView extends StatelessWidget {
   }
 }
 
+/// Widget kartu untuk menampilkan satu tier bonus merchandise.
 class _KartuTier extends StatelessWidget {
   final String label;
   final String nama;
@@ -184,6 +204,7 @@ class _KartuTier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Gunakan warna gelap jika kartu ini adalah tier tertinggi
     final gelap = tertinggi;
     return Container(
       width: double.infinity,
@@ -191,6 +212,7 @@ class _KartuTier extends StatelessWidget {
       decoration: BoxDecoration(
         color: gelap ? AppColors.primary : AppColors.accent50,
         borderRadius: BorderRadius.circular(12),
+        // Tebalkan garis tepi jika tier ini sedang aktif
         border: Border.all(
             color: gelap ? AppColors.primary : AppColors.accent200,
             width: aktif ? 2 : 1),
@@ -198,6 +220,7 @@ class _KartuTier extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Baris label tier dan badge status (AKTIF atau TERTINGGI)
           Row(
             children: [
               Pill(label,
@@ -205,11 +228,13 @@ class _KartuTier extends StatelessWidget {
                   warnaTeks: AppColors.textInk,
                   ukuranFont: 10),
               const Spacer(),
+              // Tampilkan badge AKTIF jika user sudah memenuhi syarat tier ini
               if (aktif)
                 const Pill('AKTIF',
                     latar: AppColors.successBg,
                     warnaTeks: AppColors.successText,
                     ukuranFont: 10)
+              // Jika belum aktif tapi ini tier tertinggi, tampilkan badge TERTINGGI
               else if (tertinggi)
                 const Pill('TERTINGGI',
                     latar: Colors.transparent,
@@ -218,12 +243,14 @@ class _KartuTier extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
+          // Nama hadiah merchandise
           Text(nama,
               style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
                   color: gelap ? Colors.white : AppColors.textInk)),
           const SizedBox(height: 2),
+          // Deskripsi singkat hadiah merchandise
           Text(keterangan,
               style: TextStyle(
                   fontSize: 12,

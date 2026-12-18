@@ -21,6 +21,7 @@ class ApiConfig {
   /// kalau hanya "<token>" ubah menjadi false.
   static const bool pakaiAwalanBearer = true;
 
+  // Susun nilai header Authorization sesuai aturan server (pakai awalan Bearer atau token saja).
   static String headerAuth(String token) =>
       pakaiAwalanBearer ? 'Bearer $token' : token;
 }

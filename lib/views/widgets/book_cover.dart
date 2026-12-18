@@ -28,7 +28,9 @@ class BookCover extends StatelessWidget {
     this.tampilLabelHabis = true,
   });
 
+  // Widget cover pengganti saat URL gambar kosong atau gagal dimuat
   Widget _placeholder() {
+    // Pilih warna abu-abu jika stok habis, atau warna unik yang konsisten berdasarkan judul buku
     final warna = habis
         ? AppColors.coverHabis
         : AppColors.coverColors[judul.codeUnits.fold<int>(0, (a, b) => a + b) %
@@ -39,9 +41,11 @@ class BookCover extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       child: LayoutBuilder(
         builder: (context, box) {
+          // Hitung ukuran huruf judul secara proporsional terhadap lebar cover
           final ukuran = (box.maxWidth * 0.13).clamp(8.0, 18.0);
           return Column(
             children: [
+              // Tampilkan judul buku huruf kapital di tengah cover
               Expanded(
                 child: Center(
                   child: Text(
@@ -58,6 +62,7 @@ class BookCover extends StatelessWidget {
                   ),
                 ),
               ),
+              // Tampilkan nama penulis di bagian bawah jika tersedia dan tinggi cover mencukupi
               if (penulis.isNotEmpty && box.maxHeight > 70)
                 Text(
                   penulis.toUpperCase(),
@@ -79,6 +84,7 @@ class BookCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final alamat = url;
+    // Muat gambar dari internet jika URL tersedia, kalau tidak atau gagal pakai placeholder
     final Widget gambar = (alamat == null || alamat.isEmpty)
         ? _placeholder()
         : Image.network(
@@ -99,8 +105,10 @@ class BookCover extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             gambar,
+            // Beri lapisan putih transparan agar gambar terlihat pudar saat stok habis
             if (habis && alamat != null && alamat.isNotEmpty)
               Container(color: Colors.white.withValues(alpha: 0.55)),
+            // Tampilkan lencana merah "STOK HABIS" di tengah cover jika stok 0
             if (habis && tampilLabelHabis)
               const Center(
                 child: Pill('STOK HABIS',

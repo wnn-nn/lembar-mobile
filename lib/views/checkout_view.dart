@@ -21,6 +21,7 @@ class CheckoutView extends StatefulWidget {
 }
 
 class _CheckoutViewState extends State<CheckoutView> {
+  // Menyimpan pesan error jika proses checkout gagal
   String? _pesanGagal;
 
   @override
@@ -32,13 +33,17 @@ class _CheckoutViewState extends State<CheckoutView> {
     });
   }
 
+  /// Proses konfirmasi pesanan simulasi ke server.
   Future<void> _konfirmasi() async {
     final cart = context.read<CartViewModel>();
+    // Bersihkan pesan gagal sebelumnya sebelum mencoba checkout lagi
     setState(() => _pesanGagal = null);
 
+    // Kirim permintaan checkout ke server
     final pesanan = await cart.checkout();
     if (!mounted) return;
 
+    // Jika gagal (misalnya stok berubah), muat ulang keranjang dan tampilkan pesan error
     if (pesanan == null) {
       // stok kemungkinan berubah: segarkan keranjang lalu tampilkan penyesuaian
       final pesan = cart.pesanError ?? 'Checkout gagal. Coba lagi.';
@@ -51,23 +56,27 @@ class _CheckoutViewState extends State<CheckoutView> {
     context.read<BookViewModel>().segarkanSemua();
     context.read<OrderViewModel>().muat();
 
+    // Pindah ke halaman sukses pesanan (ganti halaman checkout agar tidak bisa kembali ke sini)
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => OrderSuccessView(pesanan: pesanan)),
     );
   }
 
+  /// Sesuaikan jumlah item di keranjang secara otomatis mengikuti stok terbaru.
   Future<void> _sesuaikan() async {
     final error = await context.read<CartViewModel>().sesuaikanStok();
     if (!mounted) return;
     if (error != null) {
       tampilkanError(context, error);
     } else {
+      // Hapus banner error dan beri tahu pengguna bahwa jumlah sudah disesuaikan
       setState(() => _pesanGagal = null);
       tampilkanSukses(context, 'Jumlah buku disesuaikan dengan stok terbaru');
     }
   }
 
+  /// Widget judul kecil untuk memisahkan tiap bagian di halaman checkout.
   Widget _judulBagian(String teks, {Color warna = AppColors.textMuted}) =>
       Padding(
         padding: const EdgeInsets.only(top: 16, bottom: 8),
@@ -81,13 +90,17 @@ class _CheckoutViewState extends State<CheckoutView> {
 
   @override
   Widget build(BuildContext context) {
+    // Pantau isi keranjang dan data pengguna yang sedang login
     final cart = context.watch<CartViewModel>();
     final user = context.watch<AuthViewModel>().user;
+    // Pisahkan item yang jumlahnya melebihi stok dan item yang stoknya masih aman
     final masalah = cart.itemBermasalah;
     final adaMasalah = masalah.isNotEmpty;
     final aman = cart.items.where((i) => i.quantity <= i.book.stock).toList();
+    // Ambil nama bonus merchandise jika memenuhi syarat
     final bonus = cart.merchDidapat;
 
+    // Siapkan pesan banner error jika ada stok berubah atau gagal checkout
     String pesanBanner = _pesanGagal ?? '';
     if (adaMasalah) {
       final b = masalah.first.book;
@@ -106,6 +119,7 @@ class _CheckoutViewState extends State<CheckoutView> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
         children: [
+          // Tampilkan banner error jika ada masalah stok/checkout, atau info mode simulasi jika aman
           if (adaMasalah || _pesanGagal != null) ...[
             InfoBox(
               jenis: JenisInfo.error,
@@ -121,6 +135,7 @@ class _CheckoutViewState extends State<CheckoutView> {
               pesan:
                   'Tanpa payment gateway. Stok otomatis berkurang & pesanan langsung tercatat di riwayat pesanan.',
             ),
+          // Jika ada item dengan stok tidak cukup, tampilkan daftar item bermasalah & tombol penyesuaian
           if (adaMasalah) ...[
             _judulBagian('PERLU PENYESUAIAN (${masalah.length} ITEM)',
                 warna: AppColors.errorText),
@@ -171,6 +186,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                       ],
                     ),
                     const SizedBox(height: 10),
+                    // Tombol untuk otomatis menyamakan jumlah pesanan dengan sisa stok atau hapus jika 0
                     FilledButton(
                       style: FilledButton.styleFrom(
                           minimumSize: const Size.fromHeight(38)),
@@ -182,6 +198,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                   ],
                 ),
               ),
+            // Tampilkan item lain yang stoknya masih mencukupi di bawah daftar bermasalah
             if (aman.isNotEmpty) ...[
               _judulBagian('STOK TERSEDIA', warna: AppColors.successText),
               for (final item in aman)
@@ -223,6 +240,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                 ),
             ],
           ] else ...[
+            // Jika semua stok aman, tampilkan data pemesan, rincian buku, bonus, dan total harga
             _judulBagian('DATA PEMESAN'),
             KartuPutih(
               child: Column(
@@ -242,6 +260,7 @@ class _CheckoutViewState extends State<CheckoutView> {
             KartuPutih(
               child: Column(
                 children: [
+                  // Tampilkan satu baris per judul buku beserta subtotalnya
                   for (final item in cart.items)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -260,6 +279,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                         ],
                       ),
                     ),
+                  // Tampilkan kotak bonus gratis jika total buku memenuhi tier merchandise
                   if (bonus != null) ...[
                     const SizedBox(height: 8),
                     Container(
@@ -293,6 +313,7 @@ class _CheckoutViewState extends State<CheckoutView> {
               ),
             ),
             const SizedBox(height: 12),
+            // Kartu ringkasan biaya dan total pembayaran simulasi
             KartuPutih(
               child: Column(
                 children: [
@@ -319,6 +340,7 @@ class _CheckoutViewState extends State<CheckoutView> {
           ],
         ],
       ),
+      // Tombol konfirmasi checkout tetap di bagian bawah layar
       bottomNavigationBar: Container(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
         decoration: const BoxDecoration(
@@ -330,6 +352,7 @@ class _CheckoutViewState extends State<CheckoutView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Peringatan singkat di atas tombol jika stok masih bermasalah
               if (adaMasalah)
                 const Padding(
                   padding: EdgeInsets.only(bottom: 6),
@@ -342,6 +365,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                             fontWeight: FontWeight.w600)),
                   ),
                 ),
+              // Tombol konfirmasi (dinonaktifkan jika ada masalah stok, sedang loading, atau keranjang kosong)
               FilledButton(
                 onPressed: (adaMasalah || cart.isBekerja || cart.items.isEmpty)
                     ? null
@@ -364,6 +388,7 @@ class _CheckoutViewState extends State<CheckoutView> {
     );
   }
 
+  /// Helper untuk menampilkan satu baris label di kiri dan nilai di kanan.
   Widget _baris(String kiri, String kanan, {Color? warnaNilai}) => Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

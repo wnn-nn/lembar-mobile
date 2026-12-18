@@ -20,6 +20,7 @@ class BookDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Sediakan BookDetailViewModel khusus untuk halaman ini lalu langsung muat detail terbaru dari server
     return ChangeNotifierProvider(
       create: (ctx) =>
           BookDetailViewModel(ctx.read<BookService>(), buku.id, awal: buku)
@@ -34,24 +35,31 @@ class _DetailBody extends StatelessWidget {
 
   /// Teks aturan bonus dari data aturan merchandise (atau teks bawaan).
   String _teksBonus(CartViewModel cart) {
+    // Ambil daftar aturan bonus dari CartViewModel
     final aturan = cart.aturanMerch;
+    // Jika aturan belum tersedia, pakai teks promo default
     if (aturan.isEmpty) return 'Beli ≥ 3 buku gratis Bookmark • ≥ 5 buku Tote Bag';
+    // Hapus kata tambahan supaya teks lebih ringkas di kotak info
     String singkat(String nama) => nama.replaceAll(' Eksklusif', '').replaceAll(' Lembar', '');
     final bagian = <String>[];
+    // Susun kalimat info untuk tiap tier bonus
     for (var i = 0; i < aturan.length; i++) {
       final a = aturan[i];
       bagian.add(i == 0
           ? 'Beli ≥ ${a.minQuantity} buku gratis ${singkat(a.name)}'
           : '≥ ${a.minQuantity} buku ${singkat(a.name)}');
     }
+    // Gabungkan semua tier dengan pemisah titik tengah
     return bagian.join(' • ');
   }
 
   @override
   Widget build(BuildContext context) {
+    // Pantau perubahan data detail buku
     final vm = context.watch<BookDetailViewModel>();
     final buku = vm.buku;
 
+    // Jika data buku belum ada, tampilkan layar error atau indikator loading
     if (buku == null) {
       return Scaffold(
         appBar: AppBar(),
@@ -61,13 +69,14 @@ class _DetailBody extends StatelessWidget {
       );
     }
 
+    // Pantau CartViewModel untuk menampilkan informasi promo bonus
     final cart = context.watch<CartViewModel>();
 
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: Column(
         children: [
-          // Bagian atas: latar krem dengan cover besar
+          // Bagian atas: latar krem dengan gambar sampul buku besar, tombol kembali, dan tombol favorit
           Container(
             width: double.infinity,
             color: const Color(0xFFF3ECE4),
@@ -77,6 +86,7 @@ class _DetailBody extends StatelessWidget {
                 height: 300,
                 child: Stack(
                   children: [
+                    // Posisikan sampul buku di tengah dengan efek bayangan
                     Center(
                       child: Container(
                         decoration: BoxDecoration(
@@ -99,6 +109,7 @@ class _DetailBody extends StatelessWidget {
                         ),
                       ),
                     ),
+                    // Tombol kembali berbentuk lingkaran putih di kiri atas
                     Positioned(
                       left: 16,
                       top: 8,
@@ -114,6 +125,7 @@ class _DetailBody extends StatelessWidget {
                         ),
                       ),
                     ),
+                    // Tombol ikon hati di kanan atas untuk simpan/hapus favorit
                     Positioned(
                       right: 16,
                       top: 8,
@@ -124,10 +136,12 @@ class _DetailBody extends StatelessWidget {
               ),
             ),
           ),
+          // Bagian tengah: detail genre, stok, judul, penulis, harga, info bonus, dan sinopsis
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
               children: [
+                // Baris label genre di kiri dan badge stok di kanan
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -145,6 +159,7 @@ class _DetailBody extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
+                // Judul buku (warna meredup jika stok habis)
                 Text(buku.title,
                     style: TextStyle(
                         fontSize: 24,
@@ -152,12 +167,14 @@ class _DetailBody extends StatelessWidget {
                         color:
                             buku.habis ? AppColors.textMuted : AppColors.textInk)),
                 const SizedBox(height: 2),
+                // Nama penulis dan kategori buku (jika ada)
                 Text(
                   'Oleh ${buku.author}${buku.category.isNotEmpty ? ' • ${buku.category}' : ''}',
                   style: const TextStyle(
                       color: AppColors.textMuted, fontSize: 13),
                 ),
                 const SizedBox(height: 10),
+                // Harga buku dalam format Rupiah
                 Text(formatRupiah(buku.price),
                     style: TextStyle(
                         fontSize: 24,
@@ -166,6 +183,7 @@ class _DetailBody extends StatelessWidget {
                             ? AppColors.textMuted
                             : AppColors.primary)),
                 const SizedBox(height: 12),
+                // Jika stok habis tampilkan info error; jika tersedia tampilkan info promo bonus
                 if (buku.habis)
                   const InfoBox(
                     jenis: JenisInfo.error,
@@ -178,6 +196,7 @@ class _DetailBody extends StatelessWidget {
                     pesan: _teksBonus(cart),
                     ikon: Icons.card_giftcard,
                   ),
+                // Tampilkan sinopsis hanya jika stok buku masih tersedia
                 if (!buku.habis) ...[
                   const SizedBox(height: 18),
                   const Text('Sinopsis',
@@ -197,6 +216,7 @@ class _DetailBody extends StatelessWidget {
               ],
             ),
           ),
+          // Bagian bawah tetap: tombol favorit dan tombol tambah ke keranjang
           Container(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
             decoration: const BoxDecoration(
@@ -207,8 +227,10 @@ class _DetailBody extends StatelessWidget {
               top: false,
               child: Row(
                 children: [
+                  // Tombol kotak favorit
                   FavoriteButton(buku: buku, kotak: true),
                   const SizedBox(width: 10),
+                  // Tombol tambah ke keranjang (nonaktif otomatis jika stok habis)
                   Expanded(
                     child: FilledButton(
                       onPressed: buku.habis

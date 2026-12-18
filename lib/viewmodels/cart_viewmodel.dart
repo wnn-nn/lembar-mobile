@@ -9,15 +9,19 @@ import '../services/cart_service.dart';
 
 /// Mengatur keranjang, petunjuk merchandise bonus, dan checkout simulasi.
 class CartViewModel extends ChangeNotifier {
+  // Layanan API untuk keranjang, aturan merchandise, dan checkout
   final CartService _service;
   CartViewModel(this._service);
 
+  // Data isi keranjang dan aturan bonus merchandise yang aktif
   CartModel keranjang = const CartModel();
   List<MerchRuleModel> aturanMerch = [];
+  // Status loading awal halaman dan status aksi (ubah jumlah/hapus/checkout)
   bool isLoading = false;
   bool isBekerja = false; // true saat ubah jumlah / hapus / checkout
   String? pesanError;
 
+  // Getter ringkas untuk mempermudah pembacaan isi keranjang di UI
   List<CartItemModel> get items => keranjang.items;
   int get totalQuantity => keranjang.totalQuantity;
   int get totalHarga => keranjang.totalPrice;
@@ -43,6 +47,7 @@ class CartViewModel extends ChangeNotifier {
   /// Nama bonus yang berlaku untuk total [qty] buku (null = belum dapat).
   String? namaBonusUntuk(int qty) {
     String? nama;
+    // Cari hadiah tertinggi yang syarat jumlah minimalnya terpenuhi
     for (final a in aturanMerch) {
       if (qty >= a.minQuantity) nama = a.name;
     }
@@ -55,6 +60,7 @@ class CartViewModel extends ChangeNotifier {
     if (masalah.isEmpty) return null;
     return _jalankan(() async {
       for (final item in masalah) {
+        // Jika stok habis (0), hapus item; jika masih ada, turunkan sesuai sisa stok
         if (item.book.stock <= 0) {
           await _service.hapus(item.id);
         } else {
@@ -64,12 +70,14 @@ class CartViewModel extends ChangeNotifier {
     });
   }
 
+  // Memuat isi keranjang pengguna dari server
   Future<void> muat() async {
     isLoading = true;
     pesanError = null;
     notifyListeners();
     try {
       keranjang = await _service.ambil();
+      // Jika aturan merchandise belum dimuat, coba muat sekalian
       if (aturanMerch.isEmpty) {
         try {
           aturanMerch = await _service.ambilAturanMerch();
@@ -86,14 +94,17 @@ class CartViewModel extends ChangeNotifier {
 
   /// Mengembalikan pesan error, atau null kalau berhasil.
   Future<String?> tambah(BookModel buku, int jumlah) async {
+    // Tambah buku ke keranjang lalu segarkan isi keranjang
     return _jalankan(() => _service.tambah(buku.id, jumlah));
   }
 
+  // Mengubah jumlah satu item di keranjang jika masih dalam batas stok
   Future<String?> ubahJumlah(CartItemModel item, int jumlahBaru) async {
     if (jumlahBaru < 1 || jumlahBaru > item.book.stock) return null;
     return _jalankan(() => _service.ubahJumlah(item.id, jumlahBaru));
   }
 
+  // Menghapus satu item dari keranjang
   Future<String?> hapus(CartItemModel item) async {
     return _jalankan(() => _service.hapus(item.id));
   }
@@ -104,6 +115,7 @@ class CartViewModel extends ChangeNotifier {
     notifyListeners();
     String? error;
     try {
+      // Jalankan perintah perubahan ke server lalu ambil ulang isi keranjang terbaru
       await aksi();
       keranjang = await _service.ambil();
       if (aturanMerch.isEmpty) {
@@ -127,6 +139,7 @@ class CartViewModel extends ChangeNotifier {
     notifyListeners();
     OrderModel? pesanan;
     try {
+      // Proses checkout di server dan kosongkan keranjang lokal jika sukses
       pesanan = await _service.checkout();
       keranjang = const CartModel(); // keranjang dikosongkan
     } catch (e) {
@@ -137,6 +150,7 @@ class CartViewModel extends ChangeNotifier {
     return pesanan;
   }
 
+  // Mengosongkan state keranjang di memori (dipakai saat logout)
   void bersihkan() {
     keranjang = const CartModel();
     pesanError = null;

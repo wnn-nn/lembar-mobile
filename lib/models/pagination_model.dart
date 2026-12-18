@@ -2,9 +2,13 @@ import '../core/json_helper.dart';
 
 /// Info halaman dari respons GET /api/books.
 class PaginationModel {
+  // Nomor halaman yang sedang dibuka saat ini.
   final int page;
+  // Jumlah maksimal data per halaman.
   final int limit;
+  // Total keseluruhan data buku yang tersedia di server.
   final int total;
+  // Total jumlah halaman yang tersedia.
   final int totalPage;
 
   const PaginationModel({
@@ -14,6 +18,7 @@ class PaginationModel {
     this.totalPage = 1,
   });
 
+  // Mengubah JSON metadata paginasi menjadi objek PaginationModel.
   factory PaginationModel.fromJson(Map<String, dynamic> json) {
     return PaginationModel(
       page: toInt(json['page'], 1),
@@ -23,5 +28,6 @@ class PaginationModel {
     );
   }
 
+  // Bernilai true jika masih ada halaman selanjutnya yang bisa dimuat.
   bool get adaHalamanBerikut => page < totalPage;
 }

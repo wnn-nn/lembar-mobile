@@ -9,6 +9,7 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Tampilkan indikator putar loading di tengah layar
     return const Center(
       child: CircularProgressIndicator(color: AppColors.primary),
     );
@@ -29,6 +30,7 @@ class SkeletonBox extends StatefulWidget {
 
 class _SkeletonBoxState extends State<SkeletonBox>
     with SingleTickerProviderStateMixin {
+  // Controller animasi denyut bolak-balik untuk efek loading skeleton
   late final AnimationController _anim = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
@@ -36,12 +38,14 @@ class _SkeletonBoxState extends State<SkeletonBox>
 
   @override
   void dispose() {
+    // Hentikan animasi saat widget tidak lagi tampil
     _anim.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // Animasi transparansi halus dari 45% ke 100%
     return FadeTransition(
       opacity: Tween<double>(begin: 0.45, end: 1).animate(_anim),
       child: Container(
@@ -62,6 +66,7 @@ class SkeletonGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Tampilkan 4 kartu skeleton tiruan dalam grid 2 kolom
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -117,18 +122,22 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Ikon tanda seru merah di tengah atas
             const IkonBulat(Icons.priority_high_rounded,
                 warnaIkon: AppColors.error, latar: AppColors.errorBg),
             const SizedBox(height: 16),
+            // Judul kesalahan
             Text(judul,
                 textAlign: TextAlign.center,
                 style:
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
+            // Pesan detail error untuk pengguna
             Text(pesan,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.textMuted, height: 1.4)),
             const SizedBox(height: 20),
+            // Tombol untuk mencoba memuat ulang data
             FilledButton.icon(
               style: FilledButton.styleFrom(
                   minimumSize: const Size(200, 46)),
@@ -169,12 +178,15 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Ikon bulat penanda data masih kosong
             IkonBulat(ikon, ukuran: 88),
             const SizedBox(height: 16),
+            // Judul keadaan kosong
             Text(judul,
                 textAlign: TextAlign.center,
                 style:
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            // Keterangan tambahan jika parameter keterangan diisi
             if (keterangan != null) ...[
               const SizedBox(height: 6),
               Text(keterangan!,
@@ -182,6 +194,7 @@ class EmptyView extends StatelessWidget {
                   style: const TextStyle(
                       color: AppColors.textMuted, height: 1.4)),
             ],
+            // Tombol atau widget aksi lanjutan jika disediakan (misal "Jelajahi Katalog")
             if (aksi != null) ...[
               const SizedBox(height: 20),
               aksi!,

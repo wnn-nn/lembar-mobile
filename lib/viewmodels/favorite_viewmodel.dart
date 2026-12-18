@@ -7,15 +7,19 @@ import '../services/favorite_service.dart';
 
 /// Mengatur daftar buku favorit milik pengguna.
 class FavoriteViewModel extends ChangeNotifier {
+  // Layanan API untuk mengambil, menambah, dan menghapus buku favorit
   final FavoriteService _service;
   FavoriteViewModel(this._service);
 
+  // Daftar buku favorit pengguna yang sedang login
   List<BookModel> daftar = [];
   bool isLoading = false;
   String? pesanError;
 
+  // Mengecek apakah buku dengan ID tertentu sudah ada di daftar favorit
   bool isFavorit(int bookId) => daftar.any((b) => b.id == bookId);
 
+  // Memuat seluruh buku favorit pengguna dari server
   Future<void> muat() async {
     isLoading = true;
     pesanError = null;
@@ -34,9 +38,11 @@ class FavoriteViewModel extends ChangeNotifier {
     final sudahFavorit = isFavorit(buku.id);
     try {
       if (sudahFavorit) {
+        // Jika sudah favorit, hapus dari server dan dari daftar lokal
         await _service.hapus(buku.id);
         daftar = daftar.where((b) => b.id != buku.id).toList();
       } else {
+        // Jika belum favorit, tambahkan ke server lalu masukkan ke paling atas daftar lokal
         try {
           await _service.tambah(buku.id);
         } on ApiException catch (e) {
@@ -51,6 +57,7 @@ class FavoriteViewModel extends ChangeNotifier {
     }
   }
 
+  // Mengosongkan daftar favorit di memori (dipakai saat logout)
   void bersihkan() {
     daftar = [];
     pesanError = null;

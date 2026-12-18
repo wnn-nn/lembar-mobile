@@ -19,15 +19,18 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Pantau data buku, status login, dan isi keranjang
     final vm = context.watch<BookViewModel>();
     final auth = context.watch<AuthViewModel>();
     final cart = context.watch<CartViewModel>();
     final user = auth.user;
+    // Ambil status pelacak bonus hanya jika pengguna sudah login dan keranjang ada isinya
     final bonus = auth.sudahLogin && cart.items.isNotEmpty ? cart.bonus : null;
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
       body: SafeArea(
+        // Tarik ke bawah untuk menyegarkan daftar buku di Beranda
         child: RefreshIndicator(
           color: AppColors.primary,
           onRefresh: vm.muatBeranda,
@@ -39,7 +42,9 @@ class HomeView extends StatelessWidget {
                 children: [
                   const LembarWordmark(tinggi: 26),
                   const Spacer(),
+                  // Jika sudah login, tampilkan pill jumlah keranjang dan avatar inisial
                   if (user != null) ...[
+                    // Ketuk pill jumlah untuk langsung pindah ke tab Keranjang (indeks 3)
                     GestureDetector(
                       onTap: () => context.read<TabViewModel>().pilih(3),
                       child: Container(
@@ -58,6 +63,7 @@ class HomeView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
+                    // Ketuk avatar untuk langsung pindah ke tab Profil (indeks 4)
                     GestureDetector(
                       onTap: () => context.read<TabViewModel>().pilih(4),
                       child: CircleAvatar(
@@ -71,6 +77,7 @@ class HomeView extends StatelessWidget {
                       ),
                     ),
                   ] else
+                    // Jika masih mode Tamu, tampilkan tombol "Masuk" untuk membuka LoginView
                     TextButton(
                       onPressed: () => Navigator.push(
                         context,
@@ -81,6 +88,7 @@ class HomeView extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
+              // Teks sapaan sesuai nama pengguna atau "Halo, Tamu"
               Text(
                 user == null ? 'Halo, Tamu' : 'Halo, ${user.name}',
                 style: const TextStyle(
@@ -97,6 +105,7 @@ class HomeView extends StatelessWidget {
                   Expanded(
                     child: TextField(
                       textInputAction: TextInputAction.search,
+                      // Saat pengguna menekan Enter/Cari, jalankan pencarian dan buka tab Katalog
                       onSubmitted: (teks) {
                         context.read<BookViewModel>().cariSekarang(teks);
                         context.read<TabViewModel>().pilih(1);
@@ -109,6 +118,7 @@ class HomeView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
+                  // Tombol ikon filter yang memindahkan ke tab Katalog sekaligus membuka panel filter
                   GestureDetector(
                     onTap: () =>
                         context.read<TabViewModel>().bukaFilterDiKatalog(),
@@ -136,6 +146,7 @@ class HomeView extends StatelessWidget {
                   child: BonusTracker(status: bonus, gelap: true),
                 )
               else
+                // Banner promo informasi hadiah merchandise saat keranjang masih kosong/belum login
                 GestureDetector(
                   onTap: () => Navigator.push(
                     context,
@@ -175,7 +186,7 @@ class HomeView extends StatelessWidget {
                 ),
               const SizedBox(height: 14),
 
-              // Chip genre
+              // Daftar chip genre yang bisa digeser ke samping untuk menyaring buku di Beranda
               SizedBox(
                 height: 34,
                 child: ListView(
@@ -191,6 +202,7 @@ class HomeView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
+              // Judul seksi buku populer dan tombol "Lihat Semua" ke tab Katalog
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -203,6 +215,7 @@ class HomeView extends StatelessWidget {
                   ),
                 ],
               ),
+              // Isi daftar buku populer (atau loading/error/kosong)
               _isiBuku(vm),
             ],
           ),
@@ -211,10 +224,13 @@ class HomeView extends StatelessWidget {
     );
   }
 
+  /// Tampilkan grid maksimal 6 buku di Beranda atau status loading/error/kosong.
   Widget _isiBuku(BookViewModel vm) {
+    // Tampilkan indikator loading saat data beranda pertama kali dimuat
     if (vm.isLoadingBeranda && vm.bukuBeranda.isEmpty) {
       return const SizedBox(height: 260, child: LoadingView());
     }
+    // Tampilkan layar error dengan tombol coba lagi jika gagal memuat data
     if (vm.errorBeranda != null && vm.bukuBeranda.isEmpty) {
       return SizedBox(
         height: 320,
@@ -225,6 +241,7 @@ class HomeView extends StatelessWidget {
         ),
       );
     }
+    // Tampilkan pesan kosong jika genre terpilih belum memiliki buku
     if (vm.bukuBeranda.isEmpty) {
       return const SizedBox(
         height: 220,
@@ -235,6 +252,7 @@ class HomeView extends StatelessWidget {
         ),
       );
     }
+    // Batasi maksimal 6 buku yang tampil di Beranda
     final tampil = vm.bukuBeranda.take(6).toList();
     return GridView.builder(
       shrinkWrap: true,
@@ -252,6 +270,7 @@ class HomeView extends StatelessWidget {
   }
 }
 
+/// Tombol pill kecil untuk memilih filter genre di halaman Beranda.
 class _ChipGenre extends StatelessWidget {
   final String label;
   final bool aktif;
@@ -269,6 +288,7 @@ class _ChipGenre extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           alignment: Alignment.center,
           decoration: BoxDecoration(
+            // Gunakan warna utama jika genre sedang aktif dipilih
             color: aktif ? AppColors.primary : AppColors.surface,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(

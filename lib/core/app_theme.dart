@@ -8,7 +8,9 @@ class AppTheme {
   /// (lihat README bagian "Font"), Flutter memakai font bawaan.
   static const String fontUtama = 'OpenSauceSans';
 
+  // Menghasilkan objek ThemeData yang dipakai oleh MaterialApp.
   static ThemeData get tema {
+    // Susun skema warna utama aplikasi berdasarkan palet AppColors.
     final skema = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       primary: AppColors.primary,
@@ -17,18 +19,25 @@ class AppTheme {
       error: AppColors.error,
     );
 
+    // Fungsi bantu untuk membuat garis tepi kotak input dengan sudut membulat 8px.
     OutlineInputBorder garis(Color warna, [double lebar = 1]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: warna, width: lebar),
         );
 
+    // Kembalikan pengaturan tema lengkap untuk seluruh komponen UI.
     return ThemeData(
+      // Aktifkan desain Material 3 terbaru.
       useMaterial3: true,
+      // Gunakan font default Open Sauce Sans di seluruh teks.
       fontFamily: fontUtama,
       colorScheme: skema,
+      // Warna latar belakang dasar tiap halaman.
       scaffoldBackgroundColor: AppColors.canvas,
+      // Warna garis pemisah antar bagian.
       dividerColor: AppColors.border,
+      // Atur tampilan standar AppBar (header atas layar).
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textInk,
@@ -42,6 +51,7 @@ class AppTheme {
           fontWeight: FontWeight.w700,
         ),
       ),
+      // Atur tampilan standar kotak input teks (TextField / TextFormField).
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.canvas,
@@ -58,6 +68,7 @@ class AppTheme {
             fontSize: 12,
             fontWeight: FontWeight.w600),
       ),
+      // Atur gaya tombol utama berwarna penuh (FilledButton).
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
@@ -70,6 +81,7 @@ class AppTheme {
               fontFamily: fontUtama, fontSize: 14, fontWeight: FontWeight.w700),
         ),
       ),
+      // Atur gaya tombol sekunder bergaris tepi (OutlinedButton).
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.textInk,
@@ -81,6 +93,7 @@ class AppTheme {
               fontFamily: fontUtama, fontSize: 14, fontWeight: FontWeight.w700),
         ),
       ),
+      // Atur gaya tombol teks tanpa kotak latar (TextButton).
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
@@ -88,10 +101,12 @@ class AppTheme {
               fontFamily: fontUtama, fontSize: 13, fontWeight: FontWeight.w700),
         ),
       ),
+      // Atur gaya bilah navigasi bawah (NavigationBar).
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.primary50,
         height: 64,
+        // Ubah warna ikon navigasi saat tab sedang dipilih atau tidak dipilih.
         iconTheme: WidgetStateProperty.resolveWith((estados) {
           final aktif = estados.contains(WidgetState.selected);
           return IconThemeData(
@@ -99,6 +114,7 @@ class AppTheme {
             size: 22,
           );
         }),
+        // Ubah warna dan ketebalan label teks tab navigasi sesuai status aktif.
         labelTextStyle: WidgetStateProperty.resolveWith((estados) {
           final aktif = estados.contains(WidgetState.selected);
           return TextStyle(

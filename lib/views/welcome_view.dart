@@ -17,6 +17,7 @@ class WelcomeView extends StatelessWidget {
       backgroundColor: AppColors.primary,
       body: Column(
         children: [
+          // Bagian atas berisi lingkaran emblem, logo, dan nama aplikasi Lembar
           Expanded(
             child: Center(
               child: Container(
@@ -47,6 +48,7 @@ class WelcomeView extends StatelessWidget {
               ),
             ),
           ),
+          // Kartu putih di bagian bawah berisi ajakan dan tombol masuk/tamu
           Container(
             width: double.infinity,
             margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -61,11 +63,13 @@ class WelcomeView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // Lencana info promo bonus merchandise
                   const Pill('BONUS MERCHANDISE',
                       latar: AppColors.accent100,
                       warnaTeks: AppColors.accent700,
                       ukuranFont: 10),
                   const SizedBox(height: 12),
+                  // Slogan sambutan aplikasi
                   const Text('Setiap lembar bawa',
                       style:
                           TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
@@ -75,12 +79,14 @@ class WelcomeView extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                           color: AppColors.primary)),
                   const SizedBox(height: 8),
+                  // Penjelasan singkat fitur aplikasi
                   const Text(
                     'Jelajahi 50+ novel fiksi pilihan, simpan Favorit, & kumpulkan gratis Bookmark atau Tote Bag!',
                     style: TextStyle(
                         color: AppColors.textMuted, fontSize: 12, height: 1.4),
                   ),
                   const SizedBox(height: 16),
+                  // Tombol untuk menuju halaman login/daftar akun
                   FilledButton(
                     onPressed: () => Navigator.push(
                       context,
@@ -89,6 +95,7 @@ class WelcomeView extends StatelessWidget {
                     child: const Text('Masuk / Daftar Pengguna'),
                   ),
                   const SizedBox(height: 8),
+                  // Tombol untuk langsung menjelajah aplikasi tanpa login (Mode Tamu)
                   OutlinedButton(
                     onPressed: () =>
                         context.read<AuthViewModel>().masukSebagaiTamu(),

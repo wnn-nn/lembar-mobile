@@ -21,8 +21,10 @@ class FavoriteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Cek apakah buku ini sudah masuk daftar favorit pengguna
     final favorit = context.watch<FavoriteViewModel>().isFavorit(buku.id);
 
+    // Pilih ikon hati penuh jika favorit, atau garis luar jika belum
     final ikon = Icon(
       favorit ? Icons.favorite : Icons.favorite_border,
       size: kotak ? 22 : 18,
@@ -31,9 +33,12 @@ class FavoriteButton extends StatelessWidget {
 
     return GestureDetector(
       onTap: () async {
+        // Pastikan pengguna sudah login sebelum menyimpan atau menghapus favorit
         if (!pastikanLogin(context)) return;
+        // Ubah status favorit buku ke server
         final error = await context.read<FavoriteViewModel>().toggle(buku);
         if (!context.mounted) return;
+        // Tampilkan pesan error jika gagal, atau toast sukses jika baru ditambahkan
         if (error != null) {
           tampilkanError(context, error);
         } else if (!favorit) {
@@ -57,17 +62,22 @@ class FavoriteButton extends StatelessWidget {
 
 /// Menambah buku ke keranjang (dipakai kartu buku, detail, dan favorit).
 Future<void> tambahKeKeranjang(BuildContext context, BookModel buku) async {
+  // Pastikan pengguna sudah login sebelum menambah ke keranjang
   if (!pastikanLogin(context)) return;
+  // Tambahkan 1 eksemplar buku ke keranjang melalui CartViewModel
   final cart = context.read<CartViewModel>();
   final error = await cart.tambah(buku, 1);
   if (!context.mounted) return;
+  // Jika gagal, tampilkan toast error
   if (error != null) {
     tampilkanError(context, error);
     return;
   }
+  // Tampilkan notifikasi sukses ditambahkan ke keranjang
   tampilkanSukses(context, '"${buku.title}" ditambahkan ke Keranjang');
+  // Jika sisa stok buku tinggal 3 atau kurang, tampilkan peringatan stok menipis
   if (buku.stock <= 3) {
-    // peringatan stok menipis (desain: toast kuning)
+    // Tunda sebentar agar toast peringatan muncul setelah toast sukses
     Future.delayed(const Duration(milliseconds: 600), () {
       if (context.mounted) {
         tampilkanPeringatan(
@@ -86,6 +96,7 @@ class BookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      // Buka halaman detail buku saat kartu diketuk
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => BookDetailView(buku: buku)),
@@ -100,6 +111,7 @@ class BookCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Bagian cover buku dengan tombol favorit di pojok kanan atas
             Expanded(
               child: Stack(
                 children: [
@@ -120,9 +132,11 @@ class BookCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
+            // Label genre buku jika ada
             if (buku.genre.isNotEmpty)
               Pill(buku.genre, ukuranFont: 9.5),
             const SizedBox(height: 4),
+            // Judul buku maksimal 1 baris
             Text(
               buku.title,
               maxLines: 1,
@@ -133,6 +147,7 @@ class BookCard extends StatelessWidget {
                 color: buku.habis ? AppColors.textMuted : AppColors.textInk,
               ),
             ),
+            // Nama penulis maksimal 1 baris
             Text(
               buku.author,
               maxLines: 1,
@@ -140,6 +155,7 @@ class BookCard extends StatelessWidget {
               style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
             ),
             const SizedBox(height: 4),
+            // Baris harga buku dan badge jumlah stok
             Row(
               children: [
                 Expanded(
@@ -158,6 +174,7 @@ class BookCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
+            // Tombol cepat "+ Keranjang" (nonaktif jika stok buku habis)
             SizedBox(
               height: 34,
               child: FilledButton(

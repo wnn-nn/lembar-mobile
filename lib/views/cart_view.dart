@@ -23,21 +23,28 @@ class CartView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Cek status login dan pantau isi keranjang
     final sudahLogin = context.watch<AuthViewModel>().sudahLogin;
     final vm = context.watch<CartViewModel>();
 
+    // Tentukan tampilan isi halaman berdasarkan status login dan data keranjang
     Widget isi;
     if (!sudahLogin) {
+      // Tampilkan ajakan login jika pengguna masih mode Tamu
       isi = const LoginRequiredView(
         keterangan:
             'Masuk atau daftar akun Pengguna untuk mengisi Keranjang dan checkout simulasi.',
       );
     } else if (vm.isLoading && vm.items.isEmpty) {
+      // Tampilkan indikator loading saat keranjang pertama kali dimuat
       isi = const LoadingView();
     } else if (vm.pesanError != null && vm.items.isEmpty) {
+      // Tampilkan layar error dengan tombol coba lagi jika gagal memuat data
       isi = ErrorView(pesan: vm.pesanError!, onCobaLagi: vm.muat);
     } else if (vm.items.isEmpty) {
+      // Ambil jumlah buku favorit untuk ditampilkan pada tombol pintasan
       final jumlahFavorit = context.watch<FavoriteViewModel>().daftar.length;
+      // Tampilkan tampilan keranjang kosong beserta tombol ke Katalog atau Favorit
       isi = EmptyView(
         ikon: Icons.shopping_cart_outlined,
         judul: 'Keranjangmu Masih Kosong',
@@ -51,11 +58,13 @@ class CartView extends StatelessWidget {
                     fontSize: 12)),
             const SizedBox(height: 14),
             FilledButton(
+              // Pindah ke tab Katalog (indeks 1)
               onPressed: () => context.read<TabViewModel>().pilih(1),
               child: const Text('Jelajahi Katalog Buku'),
             ),
             const SizedBox(height: 10),
             OutlinedButton(
+              // Pindah ke tab Favorit (indeks 2)
               onPressed: () => context.read<TabViewModel>().pilih(2),
               child: Text('Lihat Daftar Favorit ($jumlahFavorit)'),
             ),
@@ -63,10 +72,13 @@ class CartView extends StatelessWidget {
         ),
       );
     } else {
+      // Ambil status bonus merchandise saat ini
       final bonus = vm.bonus;
+      // Tampilkan pelacak bonus, daftar item keranjang, dan ringkasan di bawah
       isi = Column(
         children: [
           Expanded(
+            // Tarik ke bawah untuk menyegarkan isi keranjang
             child: RefreshIndicator(
               color: AppColors.primary,
               onRefresh: vm.muat,
@@ -74,9 +86,11 @@ class CartView extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                 children: [
+                  // Tampilkan kartu pelacak progres bonus jika data bonus tersedia
                   if (bonus != null) ...[
                     BonusTracker(
                       status: bonus,
+                      // Buka halaman detail aturan bonus saat ditekan
                       onAturan: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -85,6 +99,7 @@ class CartView extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                   ],
+                  // Tampilkan kartu untuk setiap buku di dalam keranjang
                   for (final item in vm.items) ...[
                     _BarisKeranjang(item: item),
                     const SizedBox(height: 10),
@@ -93,6 +108,7 @@ class CartView extends StatelessWidget {
               ),
             ),
           ),
+          // Panel ringkasan total harga dan tombol checkout di bagian bawah
           const _Ringkasan(),
         ],
       );
@@ -104,6 +120,7 @@ class CartView extends StatelessWidget {
         title: const Text('Keranjang',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
         actions: [
+          // Tampilkan total jumlah buku di kanan AppBar jika sudah login dan keranjang tidak kosong
           if (sudahLogin && vm.items.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(right: 20),
@@ -122,11 +139,13 @@ class CartView extends StatelessWidget {
   }
 }
 
+/// Kartu satu item buku di dalam keranjang belanja.
 class _BarisKeranjang extends StatelessWidget {
   final CartItemModel item;
 
   const _BarisKeranjang({required this.item});
 
+  /// Tampilkan dialog konfirmasi lalu hapus item dari keranjang.
   Future<void> _hapus(BuildContext context) async {
     final vm = context.read<CartViewModel>();
     final buku = item.book;
@@ -136,6 +155,7 @@ class _BarisKeranjang extends StatelessWidget {
     final bonusSekarang = vm.namaBonusUntuk(vm.totalQuantity);
     final bonusSesudah = vm.namaBonusUntuk(sisa);
     Widget? pengaruh;
+    // Jika penghapusan membuat bonus berubah atau hilang, buat kotak peringatan
     if (bonusSekarang != null && bonusSekarang != bonusSesudah) {
       pengaruh = InfoBox(
         jenis: JenisInfo.peringatan,
@@ -145,6 +165,7 @@ class _BarisKeranjang extends StatelessWidget {
       );
     }
 
+    // Minta konfirmasi pengguna sebelum benar-benar menghapus item
     final yakin = await tampilkanKonfirmasi(
       context,
       ikon: Icons.delete_outline,
@@ -152,6 +173,7 @@ class _BarisKeranjang extends StatelessWidget {
       pesan: '',
       isi: Column(
         children: [
+          // Tampilkan ringkasan singkat buku yang akan dihapus
           KartuPutih(
             padding: const EdgeInsets.all(8),
             child: Row(
@@ -183,15 +205,19 @@ class _BarisKeranjang extends StatelessWidget {
               ],
             ),
           ),
+          // Tampilkan kotak peringatan bonus jika penghapusan memengaruhi hadiah
           if (pengaruh != null) ...[const SizedBox(height: 10), pengaruh],
         ],
       ),
       teksYa: 'Ya, Hapus',
     );
+    // Hentikan proses jika pengguna batal atau halaman sudah tertutup
     if (!yakin || !context.mounted) return;
 
+    // Kirim permintaan hapus item ke server
     final error = await vm.hapus(item);
     if (!context.mounted) return;
+    // Tampilkan notifikasi error atau info berhasil
     if (error != null) {
       tampilkanError(context, error);
     } else {
@@ -204,6 +230,7 @@ class _BarisKeranjang extends StatelessWidget {
     final vm = context.watch<CartViewModel>();
     final buku = item.book;
 
+    // Fungsi bantu untuk mengubah jumlah item dan menampilkan error jika gagal
     Future<void> ubah(int baru) async {
       final error = await vm.ubahJumlah(item, baru);
       if (error != null && context.mounted) tampilkanError(context, error);
@@ -214,6 +241,7 @@ class _BarisKeranjang extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Gambar sampul buku
           BookCover(
             url: buku.coverUrl,
             judul: buku.title,
@@ -226,6 +254,7 @@ class _BarisKeranjang extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Baris judul buku dan tombol ikon tempat sampah untuk hapus
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -243,17 +272,21 @@ class _BarisKeranjang extends StatelessWidget {
                     ),
                   ],
                 ),
+                // Harga satuan buku
                 Text('${formatRupiah(buku.price)} / buku',
                     style: const TextStyle(
                         color: AppColors.textMuted, fontSize: 12)),
                 const SizedBox(height: 8),
+                // Baris tombol pengatur jumlah (- / +) dan subtotal harga item
                 Row(
                   children: [
                     _Stepper(
                       jumlah: item.quantity,
+                      // Bisa dikurangi jika jumlah lebih dari 1 dan tidak sedang memproses permintaan lain
                       onKurang: item.quantity > 1 && !vm.isBekerja
                           ? () => ubah(item.quantity - 1)
                           : null,
+                      // Bisa ditambah jika masih di bawah stok buku dan tidak sedang memproses permintaan lain
                       onTambah: item.quantity < buku.stock && !vm.isBekerja
                           ? () => ubah(item.quantity + 1)
                           : null,
@@ -273,6 +306,7 @@ class _BarisKeranjang extends StatelessWidget {
   }
 }
 
+/// Tombol pengatur jumlah (- angka +) pada setiap baris keranjang.
 class _Stepper extends StatelessWidget {
   final int jumlah;
   final VoidCallback? onKurang;
@@ -280,6 +314,7 @@ class _Stepper extends StatelessWidget {
 
   const _Stepper({required this.jumlah, this.onKurang, this.onTambah});
 
+  // Buat satu tombol minus atau plus dengan ukuran tetap
   Widget _tombol(String simbol, VoidCallback? onTap) => GestureDetector(
         onTap: onTap,
         child: SizedBox(
@@ -290,6 +325,7 @@ class _Stepper extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
+                    // Redupkan warna simbol jika tombol sedang nonaktif
                     color: onTap == null
                         ? AppColors.borderStrong
                         : AppColors.textInk)),
@@ -328,6 +364,7 @@ class _Ringkasan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<CartViewModel>();
+    // Ambil nama bonus merchandise jika total buku memenuhi syarat
     final merch = vm.merchDidapat;
 
     return Container(
@@ -341,6 +378,7 @@ class _Ringkasan extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Tampilkan baris info bonus gratis jika pengguna mendapat hadiah
             if (merch != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -358,6 +396,7 @@ class _Ringkasan extends StatelessWidget {
                   ],
                 ),
               ),
+            // Baris total jumlah buku dan total harga belanja
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -372,11 +411,13 @@ class _Ringkasan extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
+            // Tombol untuk lanjut ke halaman Checkout Simulasi
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.accent,
                 foregroundColor: AppColors.textInk, // teks gelap di atas emas
               ),
+              // Nonaktifkan tombol sementara jika keranjang sedang diperbarui
               onPressed: vm.isBekerja
                   ? null
                   : () => Navigator.push(

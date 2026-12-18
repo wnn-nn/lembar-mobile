@@ -16,8 +16,9 @@ class OrderSuccessView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Cegah tombol back sistem agar tidak kembali ke halaman checkout yang keranjangnya sudah kosong
     return PopScope(
-      canPop: false, // cegah kembali ke checkout yang keranjangnya sudah kosong
+      canPop: false,
       child: Scaffold(
         body: SafeArea(
           child: Padding(
@@ -26,6 +27,7 @@ class OrderSuccessView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 28),
+                // Tampilkan ikon centang hijau tanda pesanan berhasil
                 const Center(
                   child: IkonBulat(Icons.check_rounded,
                       warnaIkon: Colors.white,
@@ -33,21 +35,25 @@ class OrderSuccessView extends StatelessWidget {
                       ukuran: 92),
                 ),
                 const SizedBox(height: 16),
+                // Judul utama sukses pesanan
                 const Text('Pesanan Simulasi Berhasil!',
                     textAlign: TextAlign.center,
                     style:
                         TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
+                // Keterangan bahwa stok sudah dikurangi dan keranjang dikosongkan
                 const Text(
                     'Stok buku telah dikurangi & keranjang dikosongkan.',
                     textAlign: TextAlign.center,
                     style:
                         TextStyle(color: AppColors.textMuted, fontSize: 13)),
                 const SizedBox(height: 20),
+                // Kartu putih berisi rincian pesanan
                 Expanded(
                   child: KartuPutih(
                     child: ListView(
                       children: [
+                        // Baris nomor pesanan
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -62,6 +68,7 @@ class OrderSuccessView extends StatelessWidget {
                           ],
                         ),
                         const Divider(height: 22),
+                        // Tampilkan daftar setiap buku yang dipesan beserta subtotalnya
                         for (final item in pesanan.items)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -79,6 +86,7 @@ class OrderSuccessView extends StatelessWidget {
                               ],
                             ),
                           ),
+                        // Jika pesanan mendapat bonus merchandise, tampilkan kotak info emas
                         if (pesanan.merchName != null) ...[
                           const SizedBox(height: 10),
                           InfoBox(
@@ -88,6 +96,7 @@ class OrderSuccessView extends StatelessWidget {
                           ),
                         ],
                         const Divider(height: 26),
+                        // Baris total harga simulasi pesanan
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -112,9 +121,10 @@ class OrderSuccessView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
+                // Tombol untuk melihat daftar riwayat pesanan
                 FilledButton(
                   onPressed: () {
-                    // kembali ke kerangka utama lalu buka riwayat pesanan
+                    // Kembali ke halaman utama, pindah ke tab Profil, lalu buka Riwayat Pesanan
                     final nav = Navigator.of(context);
                     final tab = context.read<TabViewModel>();
                     nav.popUntil((r) => r.isFirst);
@@ -126,8 +136,10 @@ class OrderSuccessView extends StatelessWidget {
                   child: const Text('Lihat Riwayat Pesanan'),
                 ),
                 const SizedBox(height: 10),
+                // Tombol untuk kembali langsung ke tab Beranda
                 OutlinedButton(
                   onPressed: () {
+                    // Tutup semua halaman tumpukan dan pilih tab Beranda (indeks 0)
                     final nav = Navigator.of(context);
                     final tab = context.read<TabViewModel>();
                     nav.popUntil((r) => r.isFirst);
