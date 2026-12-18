@@ -167,9 +167,9 @@ class _DetailBody extends StatelessWidget {
                         color:
                             buku.habis ? AppColors.textMuted : AppColors.textInk)),
                 const SizedBox(height: 2),
-                // Nama penulis dan kategori buku (jika ada)
+                // Nama penulis buku
                 Text(
-                  'Oleh ${buku.author}${buku.category.isNotEmpty ? ' • ${buku.category}' : ''}',
+                  'Oleh ${buku.author}',
                   style: const TextStyle(
                       color: AppColors.textMuted, fontSize: 13),
                 ),
