@@ -306,6 +306,7 @@ class _CatalogViewState extends State<CatalogView> {
               children: [
                 // Tombol untuk membuka panel filter
                 Expanded(
+                  flex: 2,
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(38)),
@@ -319,7 +320,7 @@ class _CatalogViewState extends State<CatalogView> {
                 const SizedBox(width: 10),
                 // Tombol ringkas yang menampilkan urutan aktif dan membuka panel filter
                 Expanded(
-                  flex: 2,
+                  flex: 3,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(38)),
