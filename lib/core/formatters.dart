@@ -37,3 +37,9 @@ String formatTanggalJam(DateTime? tanggal) {
   // Gabungkan tanggal dengan jam dan menit.
   return '${formatTanggal(lokal)}, $jam:$menit WIB';
 }
+
+/// Sama dengan aturan email di Web: teks@teks.teks, tanpa spasi.
+final RegExp _polaEmail = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
+/// Mengembalikan true jika (email)) berformat valid.
+bool emailValid(String email) => _polaEmail.hasMatch(email.trim());

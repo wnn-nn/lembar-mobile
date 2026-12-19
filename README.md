@@ -63,7 +63,6 @@ Alur data: **View** -> **ViewModel** -> **Service** -> **ApiClient**.
 - **Beranda & Katalog:** Pencarian judul/penulis, filter genre, filter stok tersedia, urutan (**Harga Termurah**, **Harga Termahal**, **Judul A–Z**), infinite scroll, serta state loading/skeleton, kosong, dan error.
 - **Detail Buku, Favorit, & Keranjang:** Simpan/hapus favorit, tambah ke keranjang, ubah jumlah, hapus item, dan pelacak bonus merchandise otomatis (hanya hadiah tier tertinggi yang berlaku: `>= 3` buku **Bookmark**, `>= 5` buku **Tote bag**).
 - **Checkout Simulasi & Riwayat Pesanan:** Validasi stok sebelum checkout, ringkasan pesanan sukses, riwayat pesanan, dan detail pesanan.
-- **Sampul Buku:** Menampilkan `cover_url` dari backend (`placehold.co/400x600` sesuai warna genre) dengan fallback sampul berwarna lokal bila gagal dimuat atau kosong.
 
 ## Font Open Sauce Sans (Opsional)
 

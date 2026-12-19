@@ -16,7 +16,7 @@ class BookViewModel extends ChangeNotifier {
 
   // Pilihan urutan: kode API -> tulisan di layar
   static const Map<String, String> pilihanUrutan = {
-    'newest': 'Terbaru',
+    'newest': 'Default',
     'price_asc': 'Harga Termurah',
     'price_desc': 'Harga Termahal',
     'title_asc': 'Judul A–Z',
@@ -189,6 +189,14 @@ class BookViewModel extends ChangeNotifier {
     genreTerpilih = genreId;
     urutan = urutanBaru;
     hanyaStokTersedia = hanyaStok;
+    muatKatalog();
+  }
+
+  /// Dipanggil dari "Lihat Semua" di Beranda: katalog ikut memakai genre Beranda.
+  void bukaKatalogDariBeranda() {
+    // Kalau genre-nya sama, katalog sudah menampilkan daftar yang sesuai
+    if (genreTerpilih == genreBeranda) return;
+    genreTerpilih = genreBeranda;
     muatKatalog();
   }
 

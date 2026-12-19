@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_colors.dart';
+import '../core/formatters.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import 'widgets/common_widgets.dart';
 import 'widgets/session_helper.dart';
@@ -128,7 +129,7 @@ class _RegisterViewState extends State<RegisterView> {
                     validator: (v) {
                       final teks = (v ?? '').trim();
                       if (teks.isEmpty) return 'Email wajib diisi';
-                      if (!teks.contains('@') || !teks.contains('.')) {
+                      if (!emailValid(teks)) {
                         return 'Format alamat email belum valid (.id / .com)';
                       }
                       return null;

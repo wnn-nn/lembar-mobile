@@ -206,11 +206,14 @@ class HomeView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Pilihan Fiksi Terbaru',
+                  const Text('Pilihan Fiksi Populer',
                       style:
                           TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                   TextButton(
-                    onPressed: () => context.read<TabViewModel>().pilih(1),
+                    onPressed: () {
+                      context.read<BookViewModel>().bukaKatalogDariBeranda();
+                      context.read<TabViewModel>().pilih(1);
+                    },
                     child: const Text('Lihat Semua →'),
                   ),
                 ],
