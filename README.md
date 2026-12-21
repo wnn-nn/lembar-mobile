@@ -37,7 +37,7 @@ Pengaturan API berada di `lib/core/api_config.dart`:
   - HP fisik (satu WiFi): `http://<IP-LAPTOP>:3000/api`
 - **Mode Data Contoh (Offline):** ubah `pakaiDataContoh = true` untuk memakai `MockApiClient` tanpa koneksi server.
 
-### Akun Demo (khusus mode `pakaiDataContoh = true`)
+### Akun Dem0
 
 | Peran | Email | Kata Sandi |
 |---|---|---|
